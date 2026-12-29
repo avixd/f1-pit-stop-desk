@@ -32,7 +32,24 @@ def race(g):
     return pd.DataFrame({
         "race_key": d.session_key, "season": d.year, "race": d.year.astype(str) + " " + d.circuit_short_name, "circuit": d.circuit_short_name, "country": d.country_name,
         "race_date": pd.to_datetime(d.date_start, utc=True).dt.normalize(), "race_laps": d.race_laps, "track_temp_c": d.track_temp_c.round(1),
-        "had_safety_car": d.had_safety_car.astype(bool), "wet_tyres_used": d.wet_tyres_used.astype(bool)}).sort_values("race_date")
+        "had_safety_car": d.had_safety_car.astype(bool), "wet_tyres_used": d.wet_tyres_used.astype(bool),
+        "safety_car_last_visit": d.session_key.map(last_visit(g).had_safety_car)}).sort_values("race_date")
+
+
+def last_visit(g):
+    """What the previous race at the same circuit showed, one row per race. Blank on a first visit.
+
+    It answers "what did we know before this race?", so it only ever looks back. Wear and stops are given only when
+    this race and the one before were both dry: rain forces stops, so a wet race says nothing about a dry plan.
+    """
+    e = g["fact_break_even"]
+    d = e[e.from_stops == 1].merge(g["dim_session"][["session_key", "circuit_short_name", "date_start"]], on="session_key")
+    d["had_safety_car"] = d.session_key.map(g["fact_lap"].groupby("session_key").is_neutral.max()).astype(float)  # 0/1, so that blank stays possible
+    d = d.sort_values("date_start").set_index("session_key")
+    before = d.groupby("circuit_short_name")[["measured_wear_s", "typical_stops", "had_safety_car"]].shift()
+    both_dry = d.measured_wear_s.notna() & before.measured_wear_s.notna()
+    before[["measured_wear_s", "typical_stops"]] = before[["measured_wear_s", "typical_stops"]].where(both_dry)
+    return before
 
 
 def entry(g):
@@ -99,6 +116,8 @@ def break_even(g):
     d = g["fact_break_even"]
     out = d.rename(columns={"session_key": "race_key"})[["race_key", "from_stops", "to_stops", "pit_loss_low_s", "pit_loss_s", "pit_loss_high_s", "age_laps_saved",
                                                          "measured_wear_s", "laps_measured", "typical_stops"]]
+    before = last_visit(g)
+    out = out.assign(wear_last_visit_s=out.race_key.map(before.measured_wear_s), stops_last_visit=out.race_key.map(before.typical_stops))
     return out.sort_values(["race_key", "from_stops"], ignore_index=True)
 
 

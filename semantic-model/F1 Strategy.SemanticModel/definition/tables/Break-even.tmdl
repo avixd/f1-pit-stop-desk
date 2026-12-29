@@ -105,12 +105,32 @@ table 'Break-even'
 
 		annotation SummarizationSetBy = User
 
+	/// Wear measured at the previous race here; empty unless both races were dry
+	column 'Wear last visit'
+		dataType: double
+		isHidden
+		lineageTag: d674d8cd-dfd7-53c4-98de-5b5c61411154
+		summarizeBy: none
+		sourceColumn: wear_last_visit_s
+
+		annotation SummarizationSetBy = User
+
+	/// Typical stops at the previous race here; empty unless both races were dry
+	column 'Stops last visit'
+		dataType: double
+		isHidden
+		lineageTag: 879d63fb-278f-5687-89e8-1f38a675b333
+		summarizeBy: none
+		sourceColumn: stops_last_visit
+
+		annotation SummarizationSetBy = User
+
 	partition 'Break-even' = m
 		mode: import
 		source =
 				let
 					Source = Sql.Database(LakehouseServer, LakehouseName),
 					Table = Source{[Schema="dbo", Item="mart_break_even"]}[Data],
-					Kept = Table.SelectColumns(Table, {"race_key", "from_stops", "to_stops", "pit_loss_low_s", "pit_loss_s", "pit_loss_high_s", "age_laps_saved", "measured_wear_s", "laps_measured", "typical_stops"})
+					Kept = Table.SelectColumns(Table, {"race_key", "from_stops", "to_stops", "pit_loss_low_s", "pit_loss_s", "pit_loss_high_s", "age_laps_saved", "measured_wear_s", "laps_measured", "typical_stops", "wear_last_visit_s", "stops_last_visit"})
 				in
 					Kept

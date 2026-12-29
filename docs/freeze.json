@@ -1,5 +1,5 @@
 {
-  "frozen_at": "2026-12-29T14:30:13+00:00",
+  "frozen_at": "2026-12-29T15:50:14+00:00",
   "tables": {
     "dim_driver": {
       "rows": 1903,
@@ -63,8 +63,8 @@
     },
     "mart_break_even": {
       "rows": 186,
-      "columns": 10,
-      "fingerprint": "9a5aec6aafd11883"
+      "columns": 12,
+      "fingerprint": "fff756cd8351bdff"
     },
     "mart_chance_band": {
       "rows": 6,
@@ -93,8 +93,8 @@
     },
     "mart_race": {
       "rows": 93,
-      "columns": 10,
-      "fingerprint": "1d77d7332374e4c6"
+      "columns": 11,
+      "fingerprint": "f1b881d9db353a95"
     },
     "mart_race_result": {
       "rows": 1903,
@@ -104,7 +104,7 @@
     "mart_refresh": {
       "rows": 1,
       "columns": 5,
-      "fingerprint": "4f73a1a889b89c6f"
+      "fingerprint": "38aa88fef4a985f4"
     },
     "mart_tyre": {
       "rows": 6,
@@ -137,9 +137,9 @@
       "fingerprint": "1f51de25ef6e30d2"
     },
     "ops_quality_results": {
-      "rows": 879,
+      "rows": 915,
       "columns": 8,
-      "fingerprint": "4bcce2dd8c6052c3"
+      "fingerprint": "e79479683871a1c6"
     },
     "ops_sensitivity": {
       "rows": 7,
@@ -147,9 +147,9 @@
       "fingerprint": "953f212efea3adac"
     },
     "ops_step_log": {
-      "rows": 60,
+      "rows": 61,
       "columns": 8,
-      "fingerprint": "7db9297958275243"
+      "fingerprint": "e75ffbb127da842d"
     }
   }
 }

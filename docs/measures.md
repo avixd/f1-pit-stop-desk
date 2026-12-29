@@ -169,6 +169,57 @@ flowchart LR
 | Rule agreement | Derived | Share of dry races where the break-even rule matched the typical number of stops | Races where the rule agreed, Dry races compared |
 | Agreement by always guessing | Derived | Best share possible by giving every race the same answer | Dry races with two or more stops, Dry races compared |
 
+## Before the race
+
+```mermaid
+flowchart LR
+  m50["Right using last-visit wear"]
+  m56("Forecast from last-visit wear")
+  m49["Dry visits compared"]
+  m51["Right by repeating last-visit stops"]
+  m57("Forecast from last-visit stops")
+  m52["Compared visits with two or more stops"]
+  m58("Forecast by always guessing")
+  m55["Return visits like the last one"]
+  m59("Safety car forecast from last visit")
+  m53["Return visits"]
+  m54["Return visits with a safety car"]
+  m60("Safety car forecast by always guessing")
+  m37("Break-even wear")
+  m61{{"Before the race: expected stops"}}
+  m48["Wear at the last visit"]
+  m50 --> m56
+  m49 --> m56
+  m51 --> m57
+  m49 --> m57
+  m52 --> m58
+  m49 --> m58
+  m55 --> m59
+  m53 --> m59
+  m54 --> m60
+  m53 --> m60
+  m37 --> m61
+  m48 --> m61
+```
+
+| Measure | Layer | Meaning | Built on |
+| --- | --- | --- | --- |
+| Races with a safety car | Base | Races that had a safety car, virtual safety car or red flag | columns |
+| Wear at the last visit | Base | Wear measured at the previous race here. Blank unless both races were dry | columns |
+| Dry visits compared | Base | Dry races whose previous race at the same circuit was dry too | columns |
+| Right using last-visit wear | Base | Dry visits where the previous visit's wear pointed to the number of stops drivers then made | columns |
+| Right by repeating last-visit stops | Base | Dry visits where drivers again made one stop, or again made two or more | columns |
+| Compared visits with two or more stops | Base | Dry visits compared where the typical driver stopped at least twice | columns |
+| Return visits | Base | Races at a circuit that was visited before, wet or dry | columns |
+| Return visits with a safety car | Base | Return visits that had a safety car | columns |
+| Return visits like the last one | Base | Return visits that matched the previous visit on having a safety car or not | columns |
+| Forecast from last-visit wear | Derived | Share of dry visits where the previous visit's wear gave the right number of stops | Right using last-visit wear, Dry visits compared |
+| Forecast from last-visit stops | Derived | Share of dry visits where repeating the previous visit's stops was right | Right by repeating last-visit stops, Dry visits compared |
+| Forecast by always guessing | Derived | Best share possible by giving every dry visit the same number of stops | Compared visits with two or more stops, Dry visits compared |
+| Safety car forecast from last visit | Derived | Share of return visits where the safety car did the same as last time | Return visits like the last one, Return visits |
+| Safety car forecast by always guessing | Derived | Best share possible by giving every return visit the same answer | Return visits with a safety car, Return visits |
+| Before the race: expected stops | Decision | One, or Two or more, going by the previous visit's wear. Blank without two dry races | Break-even wear, Wear at the last visit |
+
 ## Tyres
 
 | Measure | Layer | Meaning | Built on |
@@ -181,23 +232,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  m51["Total wear error (s)"]
-  m52("Wear error (s)")
-  m50["Laps scored for wear"]
-  m54["Best simple rule error"]
-  m55("Improvement over simple rule")
-  m53["Model error"]
-  m56["Checks run"]
-  m61{{"Data status"}}
-  m58["Serious checks failed"]
-  m57["Checks failed"]
-  m51 --> m52
-  m50 --> m52
-  m54 --> m55
-  m53 --> m55
-  m56 --> m61
-  m58 --> m61
-  m57 --> m61
+  m66["Total wear error (s)"]
+  m67("Wear error (s)")
+  m65["Laps scored for wear"]
+  m69["Best simple rule error"]
+  m70("Improvement over simple rule")
+  m68["Model error"]
+  m71["Checks run"]
+  m76{{"Data status"}}
+  m73["Serious checks failed"]
+  m72["Checks failed"]
+  m66 --> m67
+  m65 --> m67
+  m69 --> m70
+  m68 --> m70
+  m71 --> m76
+  m73 --> m76
+  m72 --> m76
 ```
 
 | Measure | Layer | Meaning | Built on |

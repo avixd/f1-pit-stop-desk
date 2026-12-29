@@ -19,7 +19,7 @@ Fields: name, topic, layer, format, description, DAX.
 SECONDS, RATE, PERCENT, WHOLE = "0.0", "0.000", "0.0%", "#,0"
 BASE, DERIVED, DECISION = "1 Base", "2 Derived", "3 Decision"
 RACES, STOP, EXTRA, TYRES, TRUST = "Race facts", "Stop chance", "One more stop", "Tyres", "Trust"
-DAY = "Race day"
+DAY, PLAN = "Race day", "Before the race"
 
 MEASURES = [
 # ---------------------------------------------------------------- Race facts
@@ -256,6 +256,90 @@ DIVIDE ( [Races where the rule agreed], [Dry races compared] )
 // A rule is only worth showing beside what a constant guess would score.
 VAR ShareOfTwo = DIVIDE ( [Dry races with two or more stops], [Dry races compared] )
 RETURN IF ( NOT ISBLANK ( ShareOfTwo ), MAX ( ShareOfTwo, 1 - ShareOfTwo ) )
+"""),
+
+# ---------------------------------------------------------------- Before the race
+("Races with a safety car", PLAN, BASE, WHOLE, "Races that had a safety car, virtual safety car or red flag", """
+// + 0, because a circuit that never had one should read 0, not blank. The filter keeps the user's selection.
+IF ( NOT ISEMPTY ( Race ), CALCULATE ( COUNTROWS ( Race ), KEEPFILTERS ( Race[Had safety car] = TRUE () ) ) + 0 )
+"""),
+("Wear at the last visit", PLAN, BASE, RATE, "Wear measured at the previous race here. Blank unless both races were dry", """
+AVERAGE ( 'Break-even'[Wear last visit] )
+"""),
+("Dry visits compared", PLAN, BASE, WHOLE, "Dry races whose previous race at the same circuit was dry too", """
+CALCULATE ( COUNT ( 'Break-even'[Stops last visit] ), KEEPFILTERS ( 'Break-even'[From stops] = 1 ) )
+"""),
+("Right using last-visit wear", PLAN, BASE, WHOLE, "Dry visits where the previous visit's wear pointed to the number of stops drivers then made", """
+// The same test as [Races where the rule agreed], with one change that matters: the wear is the previous
+// visit's. That is known before the race, so this scores a forecast and the other scores hindsight.
+SUMX (
+    CALCULATETABLE (
+        'Break-even',
+        KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+        KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Stops last visit] ) )
+    ),
+    VAR RuleSaysTwo = 'Break-even'[Wear last visit] * 'Break-even'[Tyre-age laps saved] > 'Break-even'[Pit loss]
+    VAR DriversMadeTwo = 'Break-even'[Typical stops] >= 2
+    RETURN IF ( RuleSaysTwo = DriversMadeTwo, 1, 0 )
+)
+"""),
+("Right by repeating last-visit stops", PLAN, BASE, WHOLE, "Dry visits where drivers again made one stop, or again made two or more", """
+SUMX (
+    CALCULATETABLE (
+        'Break-even',
+        KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+        KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Stops last visit] ) )
+    ),
+    VAR TwoBefore = 'Break-even'[Stops last visit] >= 2
+    VAR TwoNow = 'Break-even'[Typical stops] >= 2
+    RETURN IF ( TwoBefore = TwoNow, 1, 0 )
+)
+"""),
+("Compared visits with two or more stops", PLAN, BASE, WHOLE, "Dry visits compared where the typical driver stopped at least twice", """
+CALCULATE (
+    COUNT ( 'Break-even'[Stops last visit] ),
+    KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+    KEEPFILTERS ( 'Break-even'[Typical stops] >= 2 )
+)
+"""),
+("Return visits", PLAN, BASE, WHOLE, "Races at a circuit that was visited before, wet or dry", """
+COUNT ( Race[Safety car last visit] )
+"""),
+("Return visits with a safety car", PLAN, BASE, WHOLE, "Return visits that had a safety car", """
+CALCULATE ( COUNT ( Race[Safety car last visit] ), KEEPFILTERS ( Race[Had safety car] = TRUE () ) )
+"""),
+("Return visits like the last one", PLAN, BASE, WHOLE, "Return visits that matched the previous visit on having a safety car or not", """
+SUMX (
+    CALCULATETABLE ( Race, KEEPFILTERS ( NOT ISBLANK ( Race[Safety car last visit] ) ) ),
+    IF ( Race[Had safety car] = ( Race[Safety car last visit] = 1 ), 1, 0 )
+)
+"""),
+("Forecast from last-visit wear", PLAN, DERIVED, PERCENT, "Share of dry visits where the previous visit's wear gave the right number of stops", """
+DIVIDE ( [Right using last-visit wear], [Dry visits compared] )
+"""),
+("Forecast from last-visit stops", PLAN, DERIVED, PERCENT, "Share of dry visits where repeating the previous visit's stops was right", """
+DIVIDE ( [Right by repeating last-visit stops], [Dry visits compared] )
+"""),
+("Forecast by always guessing", PLAN, DERIVED, PERCENT, "Best share possible by giving every dry visit the same number of stops", """
+VAR ShareOfTwo = DIVIDE ( [Compared visits with two or more stops], [Dry visits compared] )
+RETURN IF ( NOT ISBLANK ( ShareOfTwo ), MAX ( ShareOfTwo, 1 - ShareOfTwo ) )
+"""),
+("Safety car forecast from last visit", PLAN, DERIVED, PERCENT, "Share of return visits where the safety car did the same as last time", """
+DIVIDE ( [Return visits like the last one], [Return visits] )
+"""),
+("Safety car forecast by always guessing", PLAN, DERIVED, PERCENT, "Best share possible by giving every return visit the same answer", """
+VAR ShareWith = DIVIDE ( [Return visits with a safety car], [Return visits] )
+RETURN IF ( NOT ISBLANK ( ShareWith ), MAX ( ShareWith, 1 - ShareWith ) )
+"""),
+("Before the race: expected stops", PLAN, DECISION, None, "One, or Two or more, going by the previous visit's wear. Blank without two dry races", """
+// Uses the midpoint, not the range, because it is there to be scored: every race needs an answer.
+// The plan for the next visit uses [One more stop: call], which may say it is too close.
+SWITCH (
+    TRUE (),
+    ISBLANK ( [Break-even wear] ) || ISBLANK ( [Wear at the last visit] ), BLANK (),
+    [Wear at the last visit] > [Break-even wear], "Two or more",
+    "One"
+)
 """),
 
 # ---------------------------------------------------------------- Tyres

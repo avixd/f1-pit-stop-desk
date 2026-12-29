@@ -1,5 +1,9 @@
 """Reload the Power BI model after the business layer is saved. Only runs inside Fabric."""
 import time
+import requests
+
+LIMIT = ("Power BI allows eight automatic reloads a day in a Pro workspace, and refused this one. The tables are saved. "
+         "Open the F1 Strategy settings in F1-App and select Refresh now, which isn't counted, or try again tomorrow.")
 
 
 def reload_model(target="F1-App", model="F1 Strategy", tries=80, wait_s=5, sleep=time.sleep):
@@ -41,7 +45,13 @@ def reload_model(target="F1-App", model="F1 Strategy", tries=80, wait_s=5, sleep
 
     space = one("v1/workspaces", target)
     url = f"v1.0/myorg/groups/{space}/datasets/{one(f'v1/workspaces/{space}/semanticModels', model)}/refreshes"
-    ask(pbi, "post", url, {"notifyOption": "NoNotification"})
+    # Sent directly, because Fabric's own client retries a refusal silently for many minutes.
+    r = requests.post(f"https://api.powerbi.com/{url}", json={"notifyOption": "NoNotification"}, timeout=60,
+                      headers={"Authorization": "Bearer " + notebookutils.credentials.getToken("pbi")})
+    if r.status_code == 429:
+        raise RuntimeError(LIMIT)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Reload refused: {r.status_code} {r.text[:500]}")
     for _ in range(tries):
         sleep(wait_s)
         last = ask(pbi, "get", f"{url}?$top=1").json()["value"][0]

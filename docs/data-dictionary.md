@@ -418,6 +418,7 @@ Business layer: races. One row per race.
 | `track_temp_c` | Median track temperature in degrees Celsius |
 | `had_safety_car` | True if the race had a safety car, virtual safety car or red flag |
 | `wet_tyres_used` | True if any driver used wet-weather tyres |
+| `safety_car_last_visit` | 1 if the previous race at this circuit had a safety car, 0 if not; empty on a first visit |
 
 ## mart_entry
 
@@ -524,6 +525,8 @@ Business layer: inputs for deciding on one more stop. One row per race and stop 
 | `measured_wear_s` | Wear measured in the race, in seconds per lap of tyre age; empty for wet races |
 | `laps_measured` | Laps behind the measured wear |
 | `typical_stops` | Median tyre changes by finishers |
+| `wear_last_visit_s` | Wear measured at the previous race here; empty unless both races were dry |
+| `stops_last_visit` | Typical stops at the previous race here; empty unless both races were dry |
 
 ## mart_wear
 

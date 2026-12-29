@@ -1,0 +1,11 @@
+// How often the previous visit would have been a good guide, beside the simplest alternatives.
+EVALUATE
+ROW (
+    "Dry visits", [Dry visits compared],
+    "By wear", [Forecast from last-visit wear],
+    "By stops", [Forecast from last-visit stops],
+    "Constant stops", [Forecast by always guessing],
+    "Return visits", [Return visits],
+    "Safety car by last visit", [Safety car forecast from last visit],
+    "Constant safety car", [Safety car forecast by always guessing]
+)

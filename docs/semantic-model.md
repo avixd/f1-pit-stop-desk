@@ -79,6 +79,18 @@ erDiagram
 
 Known limits: the yardstick includes the team's own results, two cars in one race aren't fully independent, and about one team in twenty would stand out by luck. Above all, it mostly shows race speed: in 2023 the season's fastest team also gained the most. Use it to find races worth studying, not to rank strategists.
 
+### Before the race: a forecast, scored as one
+
+The break-even rule is normally checked with wear measured **after** a race. That is hindsight. `Before the race` asks the question a strategist has: what did we know beforehand?
+
+- **It only looks back.** `serve.last_visit` pairs each race with the one before it at the same circuit, in the business layer. Stops and wear are compared only when both races were dry.
+- **It is scored beside simpler guesses.** `Forecast from last-visit wear` sits next to repeating last time's stops and to giving every race the same answer. A forecast that can't beat those isn't worth showing.
+- **The plan may say "too close", the score may not.** The next visit uses the range, as `One more stop: call` does. The score uses the midpoint, so every race counts.
+
+Known limits: there are few pairs, so small gaps can be luck. Pit loss is pooled over all seasons, including later ones, which makes the test slightly kinder than a real forecast. The rule weighs only tyre wear against pit loss, so it can't see race rules that force extra stops. At Lusail it suggests one stop, although teams made two or three every time.
+
+**Result, 29 December 2026:** 76% right on 50 dry pairs, against 68% for repeating last time's stops and 52% for one fixed answer. The lead over repeating is four races, which could be luck. For safety cars, last time was right in 61% of 67 pairs, and always expecting one in 73%.
+
 **Worked example.** A user enters a pit loss of 12.3 seconds:
 
 1. `What-if pit loss (s)` reads the entry.
@@ -101,7 +113,7 @@ Known limits: the yardstick includes the team's own results, two cars in one rac
 
 It was run again after the safety car wording fix and a full data refresh at 23:19 the same day: 66 of 66 again, and no headline figure changed.
 
-On 29 December nine checks were added for the Drivers tab: **75 of 75 passed, 13,205 values compared.** One more was added for the decision review: **76 of 76, 13,298 values.** The Teams tab added 30: seven for each of four seasons, and two over all seasons. **106 of 106, 14,638 values.** Its first run stopped on a fault in the check script itself, where two tables both held the team name. No figure in the model was wrong.
+On 29 December nine checks were added for the Drivers tab: **75 of 75 passed, 13,205 values compared.** One more was added for the decision review: **76 of 76, 13,298 values.** The Teams tab added 30: seven for each of four seasons, and two over all seasons. **106 of 106, 14,638 values.** Its first run stopped on a fault in the check script itself, where two tables both held the team name. No figure in the model was wrong. Before the race added six more: **112 of 112, 15,162 values.**
 
 The first run found two faults. Both are fixed, and each now has a test that runs without Power BI:
 
@@ -127,7 +139,7 @@ The script asks each question in two ways that should give the same answer. Ever
 
 **What this shows.** Travel time dominates. On 104,280 laps the typical gain from a better query is 20 milliseconds at most, and nobody would notice it. The clearest benefit is fewer slow outliers on the race desk. Summing a 0/1 column was not faster. These habits matter more on larger models, and this test does not prove how much.
 
-The first 11 app queries have a median of 90 to 133 milliseconds. The slowest single run took 381. The four added since were timed on 29 December, ten runs each: driver cards 155 (slowest run 776), decision review 122, teams 127, team races 125. The last three repeat the same few questions, so some of those runs may have come from the service's cache.
+The first 11 app queries have a median of 90 to 133 milliseconds. The slowest single run took 381. The four added since were timed on 29 December, ten runs each: driver cards 155 (slowest run 776), decision review 122, teams 127, team races 125. Before the race added three, five runs each: 97 to 158. All but driver cards repeat the same few questions, so some of those runs may have come from the service's cache.
 
 The service allows 120 queries a minute per user. An earlier run went over that and was slowed down, so the script now leaves a gap between timed queries.
 

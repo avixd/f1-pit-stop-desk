@@ -10,13 +10,14 @@ It covers 93 races and 104,280 laps, 2023 to 2026. Data loads in batches after a
 | --- | --- |
 | Data engineering | One pipeline with a check at every layer. Re-runs resume and add no duplicates |
 | Honest machine learning | Two models tested on unseen seasons against five simple rules. Both missed the 10% target set beforehand, so the simple rules are in use |
-| Semantic modelling | Every figure recalculated from source: 106 of 106 checks, 14,638 values |
+| Semantic modelling | Every figure recalculated from source: 112 of 112 checks, 15,162 values |
 | Security | A data leak and hidden-instruction attacks reproduced, then blocked. See [security](docs/security.md) |
 | An app that ends in a decision | A call, the doubt around it, and a private record of what was decided |
 
 ## Results
 
 - **Break-even wear:** shows how much tyre wear makes one more stop pay off. It matched the usual number of stops in 67% of 81 dry races. Giving every race the same answer scores 56%.
+- **Planning the next visit:** tyre wear from the previous race at a circuit pointed to the right number of stops in 76% of 50 dry races. Copying last time's stops scored 68%, and one fixed answer 52%. Safety cars didn't repeat: last time was a worse guide than always expecting one.
 - **Chance of a stop within three laps:** machine learning beat the best simple rule by 5.1% on 2025 and 3.6% on 2026. The target was 10%.
 - **Tyre wear:** machine learning did 3% worse than a simple rule on 2025 and 4% worse on 2026. It stayed worse under all seven assumptions tested.
 

@@ -1,11 +1,14 @@
 """Run the real notebook files in pipeline order. Spark is replaced by a small stand-in."""
-import json, shutil
+import json, shutil, sys
 from pathlib import Path
+import numpy as np
 import pandas as pd, pytest
 pytest.importorskip("mlflow")
 from fake_api import Fake
 from f1 import client, publish
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "semantic-model"))
+from tables import TABLES
 
 
 class Spark:
@@ -71,6 +74,18 @@ def check_marts(t):
     assert len(t["mart_break_even"]) == len(t["fact_break_even"]) and len(t["mart_model_check"]) == 6 and len(t["mart_refresh"]) == 1
     assert len(t["mart_wear_error"]) == len(t["mart_race"]) and t["mart_data_check"].failed.isin([0, 1]).all()
     assert set(t["mart_entry"].result) == {"Finished"}
+    # Last visit: only ever an earlier race at the same circuit, and blank on a first visit.
+    b = t["mart_break_even"].query("from_stops == 1").merge(t["mart_race"], on="race_key").sort_values("race_date")
+    for _, c in b.groupby("circuit"):
+        assert np.isnan(c.stops_last_visit.iloc[0]) and np.isnan(c.safety_car_last_visit.iloc[0])
+        assert c.stops_last_visit.tolist()[1:] == c.typical_stops.tolist()[:-1] and np.allclose(c.wear_last_visit_s.iloc[1:], c.measured_wear_s.iloc[:-1])
+        assert c.safety_car_last_visit.tolist()[1:] == c.had_safety_car.astype(float).tolist()[:-1]
+    # A column sorted by another needs one sort value per label. Otherwise Power BI loads the model with a warning few would see.
+    for source, _, cols in TABLES.values():
+        real = {c[1]: c[0] for c in cols}
+        for name, label, _, options in cols:
+            if "sort" in options:
+                assert (t[source].groupby(name)[real[options["sort"]]].nunique() <= 1).all(), (source, label)
     r = t["mart_race_result"]
     assert len(r) == len(t["mart_entry"]) and r.finished.sum() == len(r) and r.position_after_lap_1.notna().all()
     # The yardstick is the average of the same results, so gains and losses must cancel out, overall and at every position.

@@ -76,6 +76,19 @@ def main():
             "Stops per finish": g.stops.mean(), "Safety car share": g.cheap.sum() / g.stops.sum()}))
         out[f"team_races:{season}"] = rows(pd.DataFrame({"Race key": s.race_key, "Race date": s.race_date, "Circuit": s.circuit, "Team": s.team, "Code": s.code, "Result": s.result, "Starts": 1, "After lap 1": s.position_after_lap_1,
                                                          "Finish": s.finish_position, "Usual finish": s.usual, "Places gained": s.gain}).sort_values(["Race date", "Code"]))
+    # Before the race. The simulated races are all dry with a safety car, so a few are changed to show the other states.
+    h = even[even.from_stops == 1].merge(r[["race_key", "circuit", "season", "race_date", "had_safety_car", "wet_tyres_used"]], on="race_key").sort_values("race_date")
+    h["had_safety_car"] = h.race_key % 3 != 1
+    h.loc[h.race_key == h.race_key.max(), ["wet_tyres_used", "measured_wear_s"]] = [True, np.nan]
+    low, mid, high = (h[c] / h.age_laps_saved for c in ("pit_loss_low_s", "pit_loss_s", "pit_loss_high_s"))
+    dry, two = h.wear_last_visit_s.notna() & h.measured_wear_s.notna(), h.typical_stops >= 2
+    out["track_history"] = rows(pd.DataFrame({"Race key": h.race_key, "Circuit": h.circuit, "Season": h.season, "Race date": h.race_date, "Had safety car": h.had_safety_car, "Wet tyres used": h.wet_tyres_used, "Typical stops": h.typical_stops,
+        "Expected before": np.where(dry, np.where(h.wear_last_visit_s > mid, "Two or more", "One"), None), "Right": ((h.wear_last_visit_s > mid) == two).astype(float).where(dry), "Measured wear": h.measured_wear_s,
+        "Break-even low": low, "Break-even high": high, "Pit loss": h.pit_loss_s, "Call": np.select([h.measured_wear_s.isna(), h.measured_wear_s > high, h.measured_wear_s < low], ["No dry wear measured", "Pays off", "Does not pay off"], "Too close to call")}
+        ).sort_values(["Circuit", "Race date"], ascending=[True, False]))
+    c = h.groupby("circuit").had_safety_car
+    out["tracks"] = rows(pd.DataFrame({"Circuit": c.size().index, "Visits": c.size(), "Safety cars": c.sum()}))
+    out["plan_check"] = [{"Dry visits": int(dry.sum()), "By wear": .7, "By stops": .65, "Constant stops": .5, "Return visits": 9, "Safety car by last visit": .55, "Constant safety car": .7}]
     w = m["mart_wear"].merge(m["mart_tyre"], on="tyre_key")
     for k in r.race_key:
         d = w[w.race_key == k]

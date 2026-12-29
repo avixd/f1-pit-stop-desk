@@ -7,10 +7,13 @@ It changes one item only: the semantic model named below, in the workspace named
 """
 import base64, time
 from pathlib import Path
+import requests
 import notebookutils
 import sempy.fabric as fabric
 
 MODEL, TARGET = "F1 Strategy", "F1-App"
+LIMIT = ("Power BI allows eight automatic reloads a day in a Pro workspace, and refused this one. The tables are saved. "
+         "Open the F1 Strategy settings in F1-App and select Refresh now, which isn't counted, or try again tomorrow.")
 HERE = Path("/lakehouse/default/Files/lib/model")
 rest, pbi = fabric.FabricRestClient(), fabric.PowerBIRestClient()
 context = notebookutils.runtime.context
@@ -63,7 +66,13 @@ print("model", model_id, "in", TARGET, target)
 
 base = f"v1.0/myorg/groups/{target}/datasets/{model_id}"
 try:
-    call(pbi, "post", f"{base}/refreshes", {"notifyOption": "NoNotification"})
+    # Sent directly, because Fabric's own client retries a refusal silently for many minutes.
+    r = requests.post(f"https://api.powerbi.com/{base}/refreshes", json={"notifyOption": "NoNotification"}, timeout=60,
+                      headers={"Authorization": "Bearer " + notebookutils.credentials.getToken("pbi")})
+    if r.status_code == 429:
+        raise RuntimeError(LIMIT)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Reload refused: {r.status_code} {r.text[:500]}")
     for _ in range(80):
         time.sleep(5)
         last = call(pbi, "get", f"{base}/refreshes?$top=1")["value"][0]

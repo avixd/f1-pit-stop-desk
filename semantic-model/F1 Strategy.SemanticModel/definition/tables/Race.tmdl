@@ -100,12 +100,23 @@ table Race
 
 		annotation SummarizationSetBy = User
 
+	/// 1 if the previous race at this circuit had a safety car, 0 if not; empty on a first visit
+	column 'Safety car last visit'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: 4cdee894-4f1b-5247-9fae-aeb02750e80c
+		summarizeBy: none
+		sourceColumn: safety_car_last_visit
+
+		annotation SummarizationSetBy = User
+
 	partition Race = m
 		mode: import
 		source =
 				let
 					Source = Sql.Database(LakehouseServer, LakehouseName),
 					Table = Source{[Schema="dbo", Item="mart_race"]}[Data],
-					Kept = Table.SelectColumns(Table, {"race_key", "season", "race", "circuit", "country", "race_date", "race_laps", "track_temp_c", "had_safety_car", "wet_tyres_used"})
+					Kept = Table.SelectColumns(Table, {"race_key", "season", "race", "circuit", "country", "race_date", "race_laps", "track_temp_c", "had_safety_car", "wet_tyres_used", "safety_car_last_visit"})
 				in
 					Kept

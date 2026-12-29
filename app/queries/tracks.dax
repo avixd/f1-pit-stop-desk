@@ -1,0 +1,8 @@
+// How often each circuit had a safety car, over every race loaded.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Circuit],
+    "Visits", [Races],
+    "Safety cars", [Races with a safety car]
+)
+ORDER BY Race[Circuit]

@@ -416,6 +416,147 @@ table Strategy
 		displayFolder: One more stop\2 Derived
 		lineageTag: 2c7f0d11-84fd-5bda-a01a-d31393aa1b92
 
+	/// Races that had a safety car, virtual safety car or red flag.
+	measure 'Races with a safety car' =
+			// + 0, because a circuit that never had one should read 0, not blank. The filter keeps the user's selection.
+			IF ( NOT ISEMPTY ( Race ), CALCULATE ( COUNTROWS ( Race ), KEEPFILTERS ( Race[Had safety car] = TRUE () ) ) + 0 )
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: 1643052c-09d7-5170-ad7f-a6291cf6706f
+
+	/// Wear measured at the previous race here. Blank unless both races were dry.
+	measure 'Wear at the last visit' =
+			AVERAGE ( 'Break-even'[Wear last visit] )
+		formatString: 0.000
+		displayFolder: Before the race\1 Base
+		lineageTag: 946b99d9-96a8-56e8-9f73-17fc101a6207
+
+	/// Dry races whose previous race at the same circuit was dry too.
+	measure 'Dry visits compared' =
+			CALCULATE ( COUNT ( 'Break-even'[Stops last visit] ), KEEPFILTERS ( 'Break-even'[From stops] = 1 ) )
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: 01a7d69d-834b-5faf-b1d0-5fb03617b957
+
+	/// Dry visits where the previous visit's wear pointed to the number of stops drivers then made.
+	measure 'Right using last-visit wear' =
+			// The same test as [Races where the rule agreed], with one change that matters: the wear is the previous
+			// visit's. That is known before the race, so this scores a forecast and the other scores hindsight.
+			SUMX (
+			    CALCULATETABLE (
+			        'Break-even',
+			        KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+			        KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Stops last visit] ) )
+			    ),
+			    VAR RuleSaysTwo = 'Break-even'[Wear last visit] * 'Break-even'[Tyre-age laps saved] > 'Break-even'[Pit loss]
+			    VAR DriversMadeTwo = 'Break-even'[Typical stops] >= 2
+			    RETURN IF ( RuleSaysTwo = DriversMadeTwo, 1, 0 )
+			)
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: a8ea9544-7a44-5624-a5df-ff19db8805b3
+
+	/// Dry visits where drivers again made one stop, or again made two or more.
+	measure 'Right by repeating last-visit stops' =
+			SUMX (
+			    CALCULATETABLE (
+			        'Break-even',
+			        KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+			        KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Stops last visit] ) )
+			    ),
+			    VAR TwoBefore = 'Break-even'[Stops last visit] >= 2
+			    VAR TwoNow = 'Break-even'[Typical stops] >= 2
+			    RETURN IF ( TwoBefore = TwoNow, 1, 0 )
+			)
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: c0193ff2-5b8e-5db0-8454-81d9e204229f
+
+	/// Dry visits compared where the typical driver stopped at least twice.
+	measure 'Compared visits with two or more stops' =
+			CALCULATE (
+			    COUNT ( 'Break-even'[Stops last visit] ),
+			    KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+			    KEEPFILTERS ( 'Break-even'[Typical stops] >= 2 )
+			)
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: 88e607c1-349c-5468-b775-d7c50f5bc3ed
+
+	/// Races at a circuit that was visited before, wet or dry.
+	measure 'Return visits' =
+			COUNT ( Race[Safety car last visit] )
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: d518a412-565a-58ea-bdac-4f8b27de5ebe
+
+	/// Return visits that had a safety car.
+	measure 'Return visits with a safety car' =
+			CALCULATE ( COUNT ( Race[Safety car last visit] ), KEEPFILTERS ( Race[Had safety car] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: e52dd1db-71e8-55c1-87c4-fe1080210200
+
+	/// Return visits that matched the previous visit on having a safety car or not.
+	measure 'Return visits like the last one' =
+			SUMX (
+			    CALCULATETABLE ( Race, KEEPFILTERS ( NOT ISBLANK ( Race[Safety car last visit] ) ) ),
+			    IF ( Race[Had safety car] = ( Race[Safety car last visit] = 1 ), 1, 0 )
+			)
+		formatString: #,0
+		displayFolder: Before the race\1 Base
+		lineageTag: 426c4142-33ae-5396-a018-fdd331a55772
+
+	/// Share of dry visits where the previous visit's wear gave the right number of stops.
+	measure 'Forecast from last-visit wear' =
+			DIVIDE ( [Right using last-visit wear], [Dry visits compared] )
+		formatString: 0.0%
+		displayFolder: Before the race\2 Derived
+		lineageTag: 53f43fb9-101f-56eb-9b04-dc734d49898e
+
+	/// Share of dry visits where repeating the previous visit's stops was right.
+	measure 'Forecast from last-visit stops' =
+			DIVIDE ( [Right by repeating last-visit stops], [Dry visits compared] )
+		formatString: 0.0%
+		displayFolder: Before the race\2 Derived
+		lineageTag: 4dd96bbc-079f-5632-990e-84249548187b
+
+	/// Best share possible by giving every dry visit the same number of stops.
+	measure 'Forecast by always guessing' =
+			VAR ShareOfTwo = DIVIDE ( [Compared visits with two or more stops], [Dry visits compared] )
+			RETURN IF ( NOT ISBLANK ( ShareOfTwo ), MAX ( ShareOfTwo, 1 - ShareOfTwo ) )
+		formatString: 0.0%
+		displayFolder: Before the race\2 Derived
+		lineageTag: d321eeee-af10-5c81-b8df-952090928d18
+
+	/// Share of return visits where the safety car did the same as last time.
+	measure 'Safety car forecast from last visit' =
+			DIVIDE ( [Return visits like the last one], [Return visits] )
+		formatString: 0.0%
+		displayFolder: Before the race\2 Derived
+		lineageTag: b9365a2c-0ce1-51f4-bc96-f290557b5354
+
+	/// Best share possible by giving every return visit the same answer.
+	measure 'Safety car forecast by always guessing' =
+			VAR ShareWith = DIVIDE ( [Return visits with a safety car], [Return visits] )
+			RETURN IF ( NOT ISBLANK ( ShareWith ), MAX ( ShareWith, 1 - ShareWith ) )
+		formatString: 0.0%
+		displayFolder: Before the race\2 Derived
+		lineageTag: e9a6085a-08af-5205-85d9-33d44909b4e0
+
+	/// One, or Two or more, going by the previous visit's wear. Blank without two dry races.
+	measure 'Before the race: expected stops' =
+			// Uses the midpoint, not the range, because it is there to be scored: every race needs an answer.
+			// The plan for the next visit uses [One more stop: call], which may say it is too close.
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Break-even wear] ) || ISBLANK ( [Wear at the last visit] ), BLANK (),
+			    [Wear at the last visit] > [Break-even wear], "Two or more",
+			    "One"
+			)
+		displayFolder: Before the race\3 Decision
+		lineageTag: 72e1fed8-ca83-5f4a-a033-ee9334f408fa
+
 	/// Seconds a lap against a fresh medium tyre. Below zero is faster.
 	measure 'Fresh pace against medium (s)' =
 			// One tyre at a time. The figures are differences from medium, so averaging them means nothing.

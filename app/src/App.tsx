@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Ready } from "@/components/ui";
 import { build, day, num, useRows } from "@/lib/queries";
+import { BeforeRace } from "@/pages/BeforeRace";
 import { Decisions } from "@/pages/Decisions";
 import { Drivers } from "@/pages/Drivers";
 import { ExtraStop } from "@/pages/ExtraStop";
@@ -10,7 +11,7 @@ import { Teams } from "@/pages/Teams";
 import { Trust } from "@/pages/Trust";
 import { Tyres } from "@/pages/Tyres";
 
-const TABS = ["One more stop", "Stop chance", "Tyres", "Drivers", "Teams", "Trust", "Decisions", "Protection"] as const;
+const TABS = ["One more stop", "Before the race", "Stop chance", "Tyres", "Drivers", "Teams", "Trust", "Decisions", "Protection"] as const;
 type Tab = (typeof TABS)[number];
 const STALE_DAYS = 21; // the same limit as the pipeline's own freshness check
 
@@ -52,6 +53,7 @@ export function App() {
                         <div className="stack" style={{ gap: "var(--s5)" }}>
                             {/* The key resets a page's inputs when the race changes, so one race's what-if can't leak into another. */}
                             {race && tab === "One more stop" && <ExtraStop key={String(race["Race key"])} race={race} onPick={choose} />}
+                            {race && tab === "Before the race" && <BeforeRace circuit={String(race.Circuit)} onPick={(k, look) => { choose(k); if (look) setTab("One more stop"); }} />}
                             {race && tab === "Stop chance" && <StopChance key={String(race["Race key"])} race={race} />}
                             {race && tab === "Tyres" && <Tyres race={race} />}
                             {race && tab === "Drivers" && <Drivers race={race} />}

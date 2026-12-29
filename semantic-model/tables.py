@@ -19,7 +19,8 @@ TABLES = {
 "Race": ("mart_race", "Dimension", [
     ("race_key", "Race key", INT, dict(hide=1, key=1)), ("season", "Season", INT, {}), ("race", "Race", TXT, dict(sort="Race date")), ("circuit", "Circuit", TXT, {}),
     ("country", "Country", TXT, {}), ("race_date", "Race date", DATE, dict(fmt="d mmm yyyy")), ("race_laps", "Race laps", INT, {}),
-    ("track_temp_c", "Track temperature (C)", NUM, dict(fmt="0.0")), ("had_safety_car", "Had safety car", BOOL, {}), ("wet_tyres_used", "Wet tyres used", BOOL, {})]),
+    ("track_temp_c", "Track temperature (C)", NUM, dict(fmt="0.0")), ("had_safety_car", "Had safety car", BOOL, {}), ("wet_tyres_used", "Wet tyres used", BOOL, {}),
+    ("safety_car_last_visit", "Safety car last visit", NUM, dict(hide=1, fmt="0"))]),
 "Driver": ("mart_entry", "Dimension", [
     ("entry_key", "Entry key", INT, dict(hide=1, key=1)), ("driver", "Driver", TXT, {}), ("code", "Code", TXT, {}), ("team", "Team", TXT, {}), ("car_number", "Car number", INT, {}),
     ("finish_position", "Finish position", NUM, dict(fmt="0")), ("result", "Result", TXT, {})]),
@@ -41,13 +42,14 @@ TABLES = {
 "Break-even": ("mart_break_even", "Fact", [
     ("race_key", "Race key", INT, dict(hide=1)), ("from_stops", "From stops", INT, {}), ("to_stops", "To stops", INT, {}), ("pit_loss_low_s", "Pit loss low", NUM, dict(hide=1)),
     ("pit_loss_s", "Pit loss", NUM, dict(hide=1)), ("pit_loss_high_s", "Pit loss high", NUM, dict(hide=1)), ("age_laps_saved", "Tyre-age laps saved", INT, dict(hide=1)),
-    ("measured_wear_s", "Measured wear", NUM, dict(hide=1)), ("laps_measured", "Laps measured", INT, dict(hide=1)), ("typical_stops", "Typical stops", NUM, dict(hide=1))]),
+    ("measured_wear_s", "Measured wear", NUM, dict(hide=1)), ("laps_measured", "Laps measured", INT, dict(hide=1)), ("typical_stops", "Typical stops", NUM, dict(hide=1)),
+    ("wear_last_visit_s", "Wear last visit", NUM, dict(hide=1)), ("stops_last_visit", "Stops last visit", NUM, dict(hide=1))]),
 "Expected wear": ("mart_wear", "Fact", [
     ("race_key", "Race key", INT, dict(hide=1)), ("tyre_key", "Tyre key", INT, dict(hide=1)), ("tyre_age", "Tyre age", INT, {}), ("expected_wear_s", "Expected wear", NUM, dict(hide=1, no_mdx=1))]),
 "Wear error": ("mart_wear_error", "Fact", [
     ("race_key", "Race key", INT, dict(hide=1)), ("error_s", "Error", NUM, dict(hide=1)), ("laps_scored", "Laps scored", INT, dict(hide=1))]),
 "Model check": ("mart_model_check", "Standalone", [
-    ("check_key", "Check key", INT, dict(hide=1, key=1)), ("model", "Model", TXT, {}), ("seasons", "Seasons", TXT, {}), ("use", "Use", TXT, dict(sort="Check key")), ("error_measure", "Error measure", TXT, {}),
+    ("check_key", "Check key", INT, dict(hide=1, key=1)), ("model", "Model", TXT, {}), ("seasons", "Seasons", TXT, {}), ("use", "Use", TXT, {}), ("error_measure", "Error measure", TXT, {}),
     ("predictions", "Predictions", INT, {}), ("best_simple_rule", "Best simple rule", TXT, {}), ("simple_rule_error", "Simple rule error", NUM, dict(hide=1)),
     ("model_error", "Model error", NUM, dict(hide=1)), ("passed", "Target met", BOOL, {}), ("rule_in_use", "Rule in use", TXT, {})]),
 "Data check": ("mart_data_check", "Standalone", [

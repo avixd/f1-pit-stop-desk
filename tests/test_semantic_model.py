@@ -53,6 +53,12 @@ def test_measures_are_documented_and_safe():
         assert "IFERROR" not in dax.upper() and "FILTER ( ALL" not in dax.upper(), name
 
 
+def test_measure_names_need_no_escaping():
+    """An apostrophe ends a quoted name early, so the service refuses the whole model."""
+    for name, *_ in MEASURES:
+        assert not re.search(r"['\"\[\]]", name), name
+
+
 def test_keyword_table_names_are_quoted():
     """The service accepts a model with an unquoted keyword, then fails every query that touches the measure."""
     for name, *_, dax in MEASURES:

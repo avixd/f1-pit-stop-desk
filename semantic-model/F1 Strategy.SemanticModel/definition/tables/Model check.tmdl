@@ -38,7 +38,6 @@ table 'Model check'
 		lineageTag: b754f014-49de-57cf-812e-ca2aa55b00bd
 		summarizeBy: none
 		sourceColumn: use
-		sortByColumn: 'Check key'
 
 		annotation SummarizationSetBy = User
 

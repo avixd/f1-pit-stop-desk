@@ -163,6 +163,25 @@ exp = res[res.season == 2026].sort_values(["session_key", "name_acronym"])
 same("team races: finish", got["Finish"], exp.finish)
 same("team races: after lap 1", got["After lap 1"], exp.after)
 
+# Before the race. Pairs each race with the one before it at the same circuit, starting again from the gold tables.
+v = second.join(session.set_index("session_key")[["circuit_short_name", "date_start"]]).sort_values("date_start")
+v["car"] = laps.groupby("session_key").is_neutral.max().reindex(v.index).astype(float)
+past = v.groupby("circuit_short_name")
+for col, new in (("measured_wear_s", "wear0"), ("typical_stops", "stops0"), ("car", "car0")):
+    v[new] = past[col].shift()
+pair = v.dropna(subset=["measured_wear_s", "wear0"])
+again, two = v.dropna(subset=["car0"]), pair.typical_stops >= 2
+got = app("track_history").sort_values("Race key")
+right = ((pair.wear0 > pair.break_even_s) == two).astype(float)
+same("before the race: expected stops", got["Expected before"], pd.Series(np.where(pair.wear0 > pair.break_even_s, "Two or more", "One"), index=pair.index).reindex(second.index).astype(object).where(lambda s: s.notna(), None))
+same("before the race: right or wrong", got["Right"], right.reindex(second.index))
+same("before the race: pit loss and stops", got[["Pit loss", "Typical stops"]].to_numpy(float), second[["pit_loss_s", "typical_stops"]].to_numpy(float))
+same("before the race: call for the next visit", got["Call"], verdict(second, second.measured_wear_s, second.pit_loss_s)[0])
+base = lambda s: max(s.mean(), 1 - s.mean())
+same("before the race: how good a guide", app("plan_check").to_numpy(float), [len(pair), right.mean(), ((pair.stops0 >= 2) == two).mean(), base(two), len(again), (again.car == again.car0).mean(), base(again.car)])
+got = app("tracks").sort_values("Circuit")
+same("safety cars by circuit", got[["Visits", "Safety cars"]].to_numpy(float), v.groupby("circuit_short_name").car.agg(["size", "sum"]).to_numpy(float))
+
 # 5. Trust
 d = drift.merge(session, on=["year", "circuit_short_name"]).drop_duplicates(["year", "circuit_short_name"], keep=False)
 status = app("data_status")

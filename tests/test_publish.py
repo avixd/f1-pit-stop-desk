@@ -4,7 +4,7 @@ import pytest
 from f1 import publish
 
 
-def reload(monkeypatch, statuses, workspaces=("F1-App", "other-dev")):
+def reload(monkeypatch, statuses, workspaces=("F1-App", "other-dev"), code=202):
     calls = []
     class R:
         def __init__(s, body, code=200): s.body, s.status_code, s.headers, s.text = body, code, {}, ""
@@ -17,11 +17,12 @@ def reload(monkeypatch, statuses, workspaces=("F1-App", "other-dev")):
         def post(s, url, json): calls.append(url); return R({})
     left = list(statuses)
     class Pbi:
-        def post(s, url, json): calls.append(url); return R({}, 202)
         def get(s, url): return R({"value": [{"status": left.pop(0) if len(left) > 1 else left[0], "serviceExceptionJson": "why"}]})
     sf = types.ModuleType("sempy.fabric"); sf.FabricRestClient, sf.PowerBIRestClient = Rest, Pbi
     sp = types.ModuleType("sempy"); sp.fabric = sf
     nu = types.ModuleType("notebookutils"); nu.runtime = types.SimpleNamespace(context={"currentWorkspaceId": "eng"})
+    nu.credentials = types.SimpleNamespace(getToken=lambda _: "t")
+    monkeypatch.setattr(publish.requests, "post", lambda url, **k: calls.append(url.removeprefix("https://api.powerbi.com/")) or R({}, code))
     for k, v in {"sempy": sp, "sempy.fabric": sf, "notebookutils": nu}.items(): monkeypatch.setitem(sys.modules, k, v)
     return publish.reload_model(tries=5, sleep=lambda s: None)["status"], calls
 
@@ -38,3 +39,8 @@ def test_failure_or_no_answer_is_an_error(monkeypatch, statuses, error):
 
 def test_missing_workspace_reloads_nothing(monkeypatch):
     with pytest.raises(RuntimeError, match="Nothing was reloaded"): reload(monkeypatch, ["Completed"], ("other-dev",))
+
+
+def test_daily_limit_is_explained_at_once(monkeypatch):
+    """The service once refused a reload and the client retried for ten minutes without a word."""
+    with pytest.raises(RuntimeError, match="Refresh now"): reload(monkeypatch, ["Completed"], code=429)

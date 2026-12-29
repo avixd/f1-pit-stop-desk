@@ -33,6 +33,10 @@ A trial F4 has 8 Spark cores, and 16 at most in bursts. One standard session use
 
 When the limit is reached, a new one is refused with error 430 (`TooManyRequestsForCapacity`) while another is running or closing, including one from another project. Each pipeline step retries twice, two minutes apart. Don't schedule two projects at the same time.
 
+## Reload limit
+
+`F1-App` is a Pro workspace, so Power BI accepts [eight automatic reloads a day](https://learn.microsoft.com/power-bi/connect-data/refresh-data#understanding-data-refresh). Weekly runs never come near it, but a day of testing can. The run then fails with a plain message, the tables are already saved, and the app keeps its last good figures. **Refresh now** on the model's settings page isn't counted.
+
 ## If a run fails
 
 1. Open `ops_step_log` and find the failed step and its error.
