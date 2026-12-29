@@ -1,0 +1,119 @@
+/// Each model against the best simple rule, latest training run. Standalone, one row per model and data split.
+table 'Model check'
+	lineageTag: b1a8a6eb-349f-5894-86da-111d7f1d29a5
+
+	/// Model and split
+	column 'Check key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 7477f88c-e87a-5dcb-a18f-aaa4cfc3e2d9
+		summarizeBy: none
+		sourceColumn: check_key
+
+		annotation SummarizationSetBy = User
+
+	/// What is predicted
+	column Model
+		dataType: string
+		lineageTag: 469be71c-1829-5a2d-9a5d-4796d5ca781a
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = User
+
+	/// Seasons scored
+	column Seasons
+		dataType: string
+		lineageTag: 45df1530-6c44-52e2-aaf9-bdee1f4a994f
+		summarizeBy: none
+		sourceColumn: seasons
+
+		annotation SummarizationSetBy = User
+
+	/// Training, Target season or Later season
+	column Use
+		dataType: string
+		lineageTag: b754f014-49de-57cf-812e-ca2aa55b00bd
+		summarizeBy: none
+		sourceColumn: use
+		sortByColumn: 'Check key'
+
+		annotation SummarizationSetBy = User
+
+	/// What the error is measured in; the two models can't be compared with each other
+	column 'Error measure'
+		dataType: string
+		lineageTag: e22aa264-1d66-51c6-a640-dff8343191d7
+		summarizeBy: none
+		sourceColumn: error_measure
+
+		annotation SummarizationSetBy = User
+
+	/// Predictions scored
+	column Predictions
+		dataType: int64
+		formatString: 0
+		lineageTag: 04bb637d-4dbf-5041-afab-85dd0d31592a
+		summarizeBy: none
+		sourceColumn: predictions
+
+		annotation SummarizationSetBy = User
+
+	/// Best of five simple rules on this split, with hindsight
+	column 'Best simple rule'
+		dataType: string
+		lineageTag: 0b4a8ef2-f3ee-5e0c-b26a-fe469011abca
+		summarizeBy: none
+		sourceColumn: best_simple_rule
+
+		annotation SummarizationSetBy = User
+
+	/// Error of that rule
+	column 'Simple rule error'
+		dataType: double
+		isHidden
+		lineageTag: 99be17e4-c5af-5158-bfc3-4dc7054918b3
+		summarizeBy: none
+		sourceColumn: simple_rule_error
+
+		annotation SummarizationSetBy = User
+
+	/// Error of the machine learning model
+	column 'Model error'
+		dataType: double
+		isHidden
+		lineageTag: 49a76181-730b-5a66-ab80-789e993e5a56
+		summarizeBy: none
+		sourceColumn: model_error
+
+		annotation SummarizationSetBy = User
+
+	/// True if the model met its target on 2025
+	column 'Target met'
+		dataType: boolean
+		lineageTag: a0345d20-8192-55be-9b8f-00b7851d5ab6
+		summarizeBy: none
+		sourceColumn: passed
+
+		annotation SummarizationSetBy = User
+
+	/// Rule or model behind the figures in the app
+	column 'Rule in use'
+		dataType: string
+		lineageTag: ec7f6c15-4656-527b-b1a0-8971e2998e3c
+		summarizeBy: none
+		sourceColumn: rule_in_use
+
+		annotation SummarizationSetBy = User
+
+	partition 'Model check' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_model_check"]}[Data],
+					Kept = Table.SelectColumns(Table, {"check_key", "model", "seasons", "use", "error_measure", "predictions", "best_simple_rule", "simple_rule_error", "model_error", "passed", "rule_in_use"})
+				in
+					Kept

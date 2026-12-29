@@ -1,0 +1,56 @@
+/// Expected wear at each race's track temperature. Fact, one row per race, tyre and tyre age.
+table 'Expected wear'
+	lineageTag: c0660b37-4315-5849-8361-afdad605822d
+
+	/// Race identifier; joins to mart_race
+	column 'Race key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0161c8b4-cc1f-5fad-8915-3617abacfaf7
+		summarizeBy: none
+		sourceColumn: race_key
+
+		annotation SummarizationSetBy = User
+
+	/// Tyre; joins to mart_tyre
+	column 'Tyre key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f99ce857-7d28-536e-adc9-ccb1892f53e5
+		summarizeBy: none
+		sourceColumn: tyre_key
+
+		annotation SummarizationSetBy = User
+
+	/// Laps on the tyre set, up to the longest plausible stint
+	column 'Tyre age'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d7eb021-2c6c-5a2b-a93a-68f0a6118042
+		summarizeBy: none
+		sourceColumn: tyre_age
+
+		annotation SummarizationSetBy = User
+
+	/// ESTIMATE. Seconds lost on that lap to wear
+	column 'Expected wear'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: e36a11fc-8cad-53b7-8e4c-866149c8de6e
+		summarizeBy: none
+		sourceColumn: expected_wear_s
+
+		annotation SummarizationSetBy = User
+
+	partition 'Expected wear' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_wear"]}[Data],
+					Kept = Table.SelectColumns(Table, {"race_key", "tyre_key", "tyre_age", "expected_wear_s"})
+				in
+					Kept

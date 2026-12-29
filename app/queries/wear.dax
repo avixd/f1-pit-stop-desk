@@ -1,0 +1,8 @@
+// Expected wear by tyre age at one race.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Tyre[Tyre key], Tyre[Tyre], 'Expected wear'[Tyre age],
+    TREATAS ( { {{RACE}} }, Race[Race key] ),
+    "Expected wear", [Expected wear (s)]
+)
+ORDER BY Tyre[Tyre key], 'Expected wear'[Tyre age]

@@ -1,0 +1,18 @@
+{
+  "openf1": {
+    "base_url": "https://api.openf1.org/v1",
+    "max_per_second": 3,
+    "max_per_minute": 30,
+    "seasons": [2023, 2024, 2025, 2026],
+    "session_names": ["Race"],
+    "endpoints": [
+      {"name": "drivers", "required": true},
+      {"name": "laps", "required": true},
+      {"name": "stints", "required": true},
+      {"name": "pit", "required": false},
+      {"name": "weather", "required": true},
+      {"name": "race_control", "required": true},
+      {"name": "session_result", "required": true}
+    ]
+  }
+}

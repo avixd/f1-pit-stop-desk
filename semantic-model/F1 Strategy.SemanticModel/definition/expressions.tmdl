@@ -1,0 +1,7 @@
+/// SQL address of the lakehouse, set on deployment
+expression LakehouseServer = "SET_ON_DEPLOY" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 62ccdccd-86b1-57e4-9bee-9a3ded006567
+
+/// Lakehouse that holds the business layer
+expression LakehouseName = "f1_lake" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3b9ab6c5-e33a-5a3f-a96b-6ce4b546bf04

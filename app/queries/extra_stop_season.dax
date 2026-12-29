@@ -1,0 +1,14 @@
+// Every race of a season against its own break-even, on measured facts only.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Race key], Race[Race], Race[Circuit], Race[Race date], Race[Had safety car],
+    TREATAS ( { {{SEASON}} }, Race[Season] ),
+    TREATAS ( { 1 }, 'Break-even'[From stops] ),
+    "Measured wear", [Measured wear],
+    "Break-even wear", [Break-even wear],
+    "Break-even low", [Break-even wear low],
+    "Break-even high", [Break-even wear high],
+    "Call", [One more stop: call],
+    "Typical stops", [Typical stops]
+)
+ORDER BY Race[Race date]

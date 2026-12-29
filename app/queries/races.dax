@@ -1,0 +1,8 @@
+// Race picker. One row per race; "Calls made" tells the app whether the race has stop chances.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Race key], Race[Race], Race[Season], Race[Circuit], Race[Race date], Race[Race laps], Race[Had safety car], Race[Wet tyres used],
+    "Driver laps", [Driver laps],
+    "Calls made", [Calls made]
+)
+ORDER BY Race[Race date] DESC

@@ -1,0 +1,35 @@
+/// Bands of stop chance. Dimension, one row per band.
+table 'Chance band'
+	lineageTag: a50a1706-22ae-5ff2-ac26-a013c7482a98
+
+	/// Band number, lowest first
+	column 'Band key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 4e7bcce0-f79b-5605-a036-e233d365f4cd
+		summarizeBy: none
+		sourceColumn: band_key
+
+		annotation SummarizationSetBy = User
+
+	/// Band name
+	column 'Chance band'
+		dataType: string
+		lineageTag: 965d6f72-73b9-558b-81e8-3eb166af22dc
+		summarizeBy: none
+		sourceColumn: chance_band
+		sortByColumn: 'Band key'
+
+		annotation SummarizationSetBy = User
+
+	partition 'Chance band' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_chance_band"]}[Data],
+					Kept = Table.SelectColumns(Table, {"band_key", "chance_band"})
+				in
+					Kept

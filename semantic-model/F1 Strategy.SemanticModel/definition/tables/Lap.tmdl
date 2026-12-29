@@ -1,0 +1,142 @@
+/// Driver laps with the chance of a stop within three laps. Fact, one row per driver lap.
+table Lap
+	lineageTag: 1081ee74-1599-571a-8441-11235235b308
+
+	/// Race identifier; joins to mart_race
+	column 'Race key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2c60c42e-9174-5dd5-939e-87e742dde401
+		summarizeBy: none
+		sourceColumn: race_key
+
+		annotation SummarizationSetBy = User
+
+	/// Driver in a race; joins to mart_entry
+	column 'Entry key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bbc278a8-cc46-5e65-ab40-9fab3aedddd4
+		summarizeBy: none
+		sourceColumn: entry_key
+
+		annotation SummarizationSetBy = User
+
+	/// Tyre; joins to mart_tyre
+	column 'Tyre key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 05605441-c1cc-5dd0-a0cb-5a20d65f24e2
+		summarizeBy: none
+		sourceColumn: tyre_key
+
+		annotation SummarizationSetBy = User
+
+	/// Band of the stop chance; empty if there is no chance
+	column 'Band key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 64b8c12c-5547-526f-8a03-eb106e0f0c0d
+		summarizeBy: none
+		sourceColumn: band_key
+
+		annotation SummarizationSetBy = User
+
+	/// Lap number
+	column Lap
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e1eef2b-8df7-524f-8bdd-a92cde9fb8f1
+		summarizeBy: none
+		sourceColumn: lap
+
+		annotation SummarizationSetBy = User
+
+	/// Track position at the start of the lap
+	column Position
+		dataType: int64
+		formatString: 0
+		lineageTag: cedd31de-8afc-5b8a-a5d9-4acd11832901
+		summarizeBy: none
+		sourceColumn: position
+
+		annotation SummarizationSetBy = User
+
+	/// Laps on this tyre set
+	column 'Tyre age'
+		dataType: int64
+		formatString: 0
+		lineageTag: dcfae6d6-cfa2-5e9e-8a14-e58e93c06dcc
+		summarizeBy: none
+		sourceColumn: tyre_age
+
+		annotation SummarizationSetBy = User
+
+	/// Lap time in seconds
+	column 'Lap time (s)'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 5a71d6bd-468f-5674-b22b-e5c20327e932
+		summarizeBy: none
+		sourceColumn: lap_time_s
+
+		annotation SummarizationSetBy = User
+
+	/// True under a safety car, virtual safety car or red flag
+	column 'Safety car'
+		dataType: boolean
+		lineageTag: b1c33bd7-6b35-5b5d-88c8-f6c0c341d2b3
+		summarizeBy: none
+		sourceColumn: is_safety_car
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if the driver changed tyres at the end of this lap, otherwise 0
+	column Stop
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		lineageTag: a50a02d7-cd6c-5cb7-9c43-e7de638ee192
+		summarizeBy: none
+		sourceColumn: stop
+
+		annotation SummarizationSetBy = User
+
+	/// ESTIMATE. Chance of a tyre change at the end of any of the next three laps; empty for training seasons
+	column 'Stop chance'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: cd09ecc3-49a5-5dbd-b3b3-451678ba4417
+		summarizeBy: none
+		sourceColumn: stop_chance
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if the driver did change tyres in that window, 0 if not; empty where stop_chance is empty
+	column 'Stopped soon'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		lineageTag: d537ed5e-e05d-532f-a726-3ccfa6cf073d
+		summarizeBy: none
+		sourceColumn: stopped_soon
+
+		annotation SummarizationSetBy = User
+
+	partition Lap = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_lap"]}[Data],
+					Kept = Table.SelectColumns(Table, {"race_key", "entry_key", "tyre_key", "band_key", "lap", "position", "tyre_age", "lap_time_s", "is_safety_car", "stop", "stop_chance", "stopped_soon"})
+				in
+					Kept

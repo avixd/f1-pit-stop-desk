@@ -1,0 +1,414 @@
+/// Home of every measure. It holds no data.
+table Strategy
+	lineageTag: 0bd13474-8d95-5b27-a606-7d8d8b4e04bd
+
+	/// Races in the current selection.
+	measure Races =
+			COUNTROWS ( Race )
+		formatString: #,0
+		displayFolder: Race facts\1 Base
+		lineageTag: 083cf51f-b8bf-53f6-9641-ef6cb32098c0
+
+	/// Laps driven, counting each driver separately.
+	measure 'Driver laps' =
+			COUNTROWS ( Lap )
+		formatString: #,0
+		displayFolder: Race facts\1 Base
+		lineageTag: 8ed0bd3d-2f5e-5c04-8f18-a11577a6e494
+
+	/// Tyre changes made.
+	measure 'Tyre changes' =
+			// Stop is stored as 0 or 1, so this is a plain column scan.
+			// COUNTROWS ( FILTER ( Lap, ... ) ) gives the same number but builds a table first.
+			SUM ( Lap[Stop] )
+		formatString: #,0
+		displayFolder: Race facts\1 Base
+		lineageTag: 72306f77-0fc6-54f7-bb5f-2af8319e1096
+
+	/// Average lap time in seconds, all laps.
+	measure 'Average lap time' =
+			AVERAGE ( Lap[Lap time (s)] )
+		formatString: 0.000
+		displayFolder: Race facts\1 Base
+		lineageTag: 5f023538-d8c1-5c83-b8e7-c203dc4aa13a
+
+	/// Driver laps that have a stop chance. Training seasons have none.
+	measure 'Calls made' =
+			// COUNT skips blanks, so seasons used for training never dilute a rate below.
+			COUNT ( Lap[Stop chance] )
+		formatString: #,0
+		displayFolder: Stop chance\1 Base
+		lineageTag: c9ee18ce-f402-562c-9b66-798d8018ffdb
+
+	/// ESTIMATE. Average chance of a tyre change within three laps.
+	measure 'Average stop chance' =
+			// For one driver on one lap this is simply that driver's chance.
+			AVERAGE ( Lap[Stop chance] )
+		formatString: 0.0%
+		displayFolder: Stop chance\1 Base
+		lineageTag: 03119b6c-952e-50cf-8876-ca98bf4c69e6
+
+	/// Calls that were followed by a tyre change within three laps.
+	measure 'Stops that followed' =
+			SUM ( Lap[Stopped soon] )
+		formatString: #,0
+		displayFolder: Stop chance\1 Base
+		lineageTag: b1be651a-65a9-5044-99f4-85ac9815a2fd
+
+	/// Share of calls that were followed by a tyre change within three laps.
+	measure 'Actual stop rate' =
+			// Total over total, never an average of rates: a race with more laps must count for more.
+			DIVIDE ( [Stops that followed], [Calls made] )
+		formatString: 0.0%
+		displayFolder: Stop chance\2 Derived
+		lineageTag: 83127a14-f899-55bf-95c7-d1af0bf69227
+
+	/// Average chance less the actual rate. Above zero means the chances ran high.
+	measure 'Chance minus actual' =
+			// Blank, not zero, when nothing was called: "no evidence" must not look like "perfect".
+			IF ( [Calls made] > 0, [Average stop chance] - [Actual stop rate] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Stop chance\2 Derived
+		lineageTag: 5cbfe7bf-a786-5e0d-8159-055c23a0f007
+
+	/// How often drivers really stopped when given a chance in the same band, all scored races.
+	measure 'Track record of this band' =
+			// Answers "how far should I trust this chance?" for the row on screen.
+			// The user's race, driver and tyre filters are dropped on purpose. A single race holds too few
+			// calls to judge a band by.
+			VAR Band = SELECTEDVALUE ( Lap[Band key] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Band ),
+			        CALCULATE ( [Actual stop rate], REMOVEFILTERS (), 'Chance band'[Band key] = Band )
+			    )
+		formatString: 0.0%
+		displayFolder: Stop chance\3 Decision
+		lineageTag: af04a4a8-9152-525e-af1b-440645adcb4a
+
+	/// Seconds lost per stop at this circuit, median.
+	measure 'Pit loss (s)' =
+			// Break-even has one row for a second stop and one for a third, with the same pit loss on both.
+			// AVERAGE is right whether one or both are selected; SUM would double it.
+			AVERAGE ( 'Break-even'[Pit loss] )
+		formatString: 0.0
+		displayFolder: One more stop\1 Base
+		lineageTag: ee2039f0-acbd-5e04-8eb1-404aeaf4d731
+
+	/// Seconds lost per stop, lower quartile.
+	measure 'Pit loss low (s)' =
+			AVERAGE ( 'Break-even'[Pit loss low] )
+		formatString: 0.0
+		displayFolder: One more stop\1 Base
+		lineageTag: cd524238-c661-5513-b056-185655548d31
+
+	/// Seconds lost per stop, upper quartile.
+	measure 'Pit loss high (s)' =
+			AVERAGE ( 'Break-even'[Pit loss high] )
+		formatString: 0.0
+		displayFolder: One more stop\1 Base
+		lineageTag: dfcac79e-4ecf-5ca3-937f-e2058022161c
+
+	/// Wear measured in the race, in seconds per lap of tyre age. Blank for wet races.
+	measure 'Measured wear' =
+			AVERAGE ( 'Break-even'[Measured wear] )
+		formatString: 0.000
+		displayFolder: One more stop\1 Base
+		lineageTag: 826124b8-3417-5c78-b6a9-2b051eee2c7b
+
+	/// Median tyre changes by drivers who finished the race.
+	measure 'Typical stops' =
+			AVERAGE ( 'Break-even'[Typical stops] )
+		formatString: 0.0
+		displayFolder: One more stop\1 Base
+		lineageTag: bdcbe56e-2b0c-57f3-ad48-97d53a0dcd10
+
+	/// Laps of tyre age removed from the race by one more stop.
+	measure 'Tyre-age laps saved' =
+			// The saving is different for a second and a third stop, so exactly one row may count.
+			// Going from one stop to two is the usual question, so that is the default.
+			VAR FromStops = SELECTEDVALUE ( 'Break-even'[From stops], 1 )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Race[Race key] ),
+			        CALCULATE ( SUM ( 'Break-even'[Tyre-age laps saved] ), 'Break-even'[From stops] = FromStops )
+			    )
+		formatString: #,0
+		displayFolder: One more stop\1 Base
+		lineageTag: 37e459b3-1024-5265-a9e8-18c6d4e894a0
+
+	/// The pit loss the user entered, otherwise the circuit's median.
+	measure 'Pit loss used (s)' =
+			// The one switch between fact and what-if for pit loss. Everything downstream reads this measure,
+			// so no other formula needs to know that a what-if exists.
+			COALESCE ( [What-if pit loss (s)], [Pit loss (s)] )
+		formatString: 0.0
+		displayFolder: One more stop\2 Derived
+		lineageTag: 1d72564d-bdff-5010-aa5c-5c0f5f8fd0e7
+
+	/// The pit loss the user entered. Blank if none.
+	measure 'What-if pit loss (s)' =
+			// The input is kept in whole tenths. Decimals such as 23.4 aren't exact in binary, so a filter
+			// on them can miss.
+			DIVIDE ( SELECTEDVALUE ( 'What-if pit loss'[Tenths] ), 10 )
+		formatString: 0.0
+		displayFolder: One more stop\1 Base
+		lineageTag: 0c80c2f5-af17-5047-a9f1-9185ab6ef910
+
+	/// The tyre wear the user entered. Blank if none.
+	measure 'What-if wear' =
+			// Whole thousandths, for the same reason as the pit loss.
+			DIVIDE ( SELECTEDVALUE ( 'What-if wear'[Thousandths] ), 1000 )
+		formatString: 0.000
+		displayFolder: One more stop\1 Base
+		lineageTag: 8f09037e-d6e0-57b3-b690-1c24b780a69f
+
+	/// The wear the user entered, otherwise the wear measured in the race.
+	measure 'Wear used' =
+			COALESCE ( [What-if wear], [Measured wear] )
+		formatString: 0.000
+		displayFolder: One more stop\2 Derived
+		lineageTag: e641dcfb-63d4-5152-8b4d-572949fc4799
+
+	/// ESTIMATE. Tyre wear at which one more stop pays for itself, in seconds per lap of tyre age.
+	measure 'Break-even wear' =
+			// Cost of the stop divided by the old-tyre laps it removes.
+			// Blank for several races at once: an average break-even describes no race anyone can drive.
+			DIVIDE ( [Pit loss used (s)], [Tyre-age laps saved] )
+		formatString: 0.000
+		displayFolder: One more stop\2 Derived
+		lineageTag: 3cda6b16-86c5-5b55-b5cc-17a0336179f9
+
+	/// ESTIMATE. Break-even wear if stops go as well as the best quarter.
+	measure 'Break-even wear low' =
+			// Keeps the circuit's own spread around whatever pit loss is in use, including a what-if.
+			DIVIDE ( [Pit loss used (s)] - ( [Pit loss (s)] - [Pit loss low (s)] ), [Tyre-age laps saved] )
+		formatString: 0.000
+		displayFolder: One more stop\2 Derived
+		lineageTag: 0133860e-4345-5e0f-abd5-0ee5e8f6e040
+
+	/// ESTIMATE. Break-even wear if stops go as badly as the worst quarter.
+	measure 'Break-even wear high' =
+			DIVIDE ( [Pit loss used (s)] + ( [Pit loss high (s)] - [Pit loss (s)] ), [Tyre-age laps saved] )
+		formatString: 0.000
+		displayFolder: One more stop\2 Derived
+		lineageTag: a706201c-9ee2-5263-bd0f-9237207dbc1a
+
+	/// ESTIMATE. Seconds gained over the race by one more stop. Below zero is a loss.
+	measure 'Net gain of one more stop (s)' =
+			// Without a wear figure there is no estimate. Blank wear would otherwise count as zero wear
+			// and report the whole pit loss as a confident-looking loss. Blank laps saved (no single race
+			// selected) would do the same.
+			IF (
+			    NOT ISBLANK ( [Wear used] ) && NOT ISBLANK ( [Tyre-age laps saved] ),
+			    [Wear used] * [Tyre-age laps saved] - [Pit loss used (s)]
+			)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: One more stop\2 Derived
+		lineageTag: 1268559f-ce52-5188-a7ed-1a166cf2070d
+
+	/// Pays off, Does not pay off, Too close to call, or No dry wear measured.
+	measure 'One more stop: call' =
+			// The range matters more than the midpoint. A call is made only when wear is outside the whole
+			// break-even range; anything inside it is within normal pit-stop variation.
+			VAR Wear = [Wear used]
+			VAR Low = [Break-even wear low]
+			VAR High = [Break-even wear high]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Low ), BLANK (),                       // no single race selected
+			        ISBLANK ( Wear ), "No dry wear measured",
+			        Wear > High, "Pays off",
+			        Wear < Low, "Does not pay off",
+			        "Too close to call"
+			    )
+		displayFolder: One more stop\3 Decision
+		lineageTag: b9c1eaf6-2b3e-5d90-8b55-3b34cdcc953c
+
+	/// Races with a dry wear figure, used to check the break-even rule.
+	measure 'Dry races compared' =
+			// KEEPFILTERS: narrow the user's selection, never replace it.
+			CALCULATE (
+			    COUNTROWS ( 'Break-even' ),
+			    KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+			    KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Measured wear] ) )
+			)
+		formatString: #,0
+		displayFolder: One more stop\1 Base
+		lineageTag: e9732351-eb96-5a1c-aadd-3f96c2aa413e
+
+	/// Dry races where break-even and the typical number of stops pointed the same way.
+	measure 'Races where the rule agreed' =
+			// Works on columns, although a per-race loop over [Break-even wear] would read more naturally.
+			// That loop re-filters the model once per race; this reads each row once. The two are compared in
+			// tools/dax_check.py. It also ignores what-ifs on purpose: history should be judged on facts.
+			SUMX (
+			    CALCULATETABLE (
+			        'Break-even',
+			        KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+			        KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Measured wear] ) )
+			    ),
+			    VAR RuleSaysTwo = 'Break-even'[Measured wear] * 'Break-even'[Tyre-age laps saved] > 'Break-even'[Pit loss]
+			    VAR DriversMadeTwo = 'Break-even'[Typical stops] >= 2
+			    RETURN IF ( RuleSaysTwo = DriversMadeTwo, 1, 0 )
+			)
+		formatString: #,0
+		displayFolder: One more stop\1 Base
+		lineageTag: 2bdd2a44-a4ca-54b3-8a7e-e44e43a7a660
+
+	/// Dry races where the typical driver stopped at least twice.
+	measure 'Dry races with two or more stops' =
+			CALCULATE (
+			    COUNTROWS ( 'Break-even' ),
+			    KEEPFILTERS ( 'Break-even'[From stops] = 1 ),
+			    KEEPFILTERS ( NOT ISBLANK ( 'Break-even'[Measured wear] ) ),
+			    KEEPFILTERS ( 'Break-even'[Typical stops] >= 2 )
+			)
+		formatString: #,0
+		displayFolder: One more stop\1 Base
+		lineageTag: 228757b3-2083-51c0-9bad-c8f059e2b044
+
+	/// Share of dry races where the break-even rule matched the typical number of stops.
+	measure 'Rule agreement' =
+			DIVIDE ( [Races where the rule agreed], [Dry races compared] )
+		formatString: 0.0%
+		displayFolder: One more stop\2 Derived
+		lineageTag: 026c8dc4-f576-5c43-aa09-daa3d673fcfb
+
+	/// Best share possible by giving every race the same answer.
+	measure 'Agreement by always guessing' =
+			// A rule is only worth showing beside what a constant guess would score.
+			VAR ShareOfTwo = DIVIDE ( [Dry races with two or more stops], [Dry races compared] )
+			RETURN IF ( NOT ISBLANK ( ShareOfTwo ), MAX ( ShareOfTwo, 1 - ShareOfTwo ) )
+		formatString: 0.0%
+		displayFolder: One more stop\2 Derived
+		lineageTag: 2c7f0d11-84fd-5bda-a01a-d31393aa1b92
+
+	/// Seconds a lap against a fresh medium tyre. Below zero is faster.
+	measure 'Fresh pace against medium (s)' =
+			// One tyre at a time. The figures are differences from medium, so averaging them means nothing.
+			SELECTEDVALUE ( Tyre[Fresh pace] )
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Tyres\1 Base
+		lineageTag: 7e9d1b80-ac34-5876-8d69-db322fd1b4b0
+
+	/// Seconds lost per lap of tyre age, all races.
+	measure 'Average wear by tyre' =
+			SELECTEDVALUE ( Tyre[Wear per lap] )
+		formatString: 0.000
+		displayFolder: Tyres\1 Base
+		lineageTag: 39855c2e-3384-5071-af04-dc4a1c8dc812
+
+	/// ESTIMATE. Seconds lost on a lap to tyre wear, at the race's track temperature.
+	measure 'Expected wear (s)' =
+			AVERAGE ( 'Expected wear'[Expected wear] )
+		formatString: 0.000
+		displayFolder: Tyres\1 Base
+		lineageTag: 7e06e986-967a-5b06-b7f1-701025f4799d
+
+	/// Laps behind the wear error.
+	measure 'Laps scored for wear' =
+			SUM ( 'Wear error'[Laps scored] )
+		formatString: #,0
+		displayFolder: Trust\1 Base
+		lineageTag: 09bb0880-5a16-565f-b0e3-e7d74bf2d6fa
+
+	/// Error times laps. A building block for the average, not for display.
+	measure 'Total wear error (s)' =
+			SUMX ( 'Wear error', 'Wear error'[Error] * 'Wear error'[Laps scored] )
+		formatString: 0.0
+		displayFolder: Trust\1 Base
+		lineageTag: a386e473-0224-5492-987d-0f87c457c139
+
+	/// Average error of the wear estimate, weighted by laps.
+	measure 'Wear error (s)' =
+			// The table holds an average per race. Averaging those would let a rain-shortened race with
+			// 60 usable laps weigh as much as one with 900.
+			DIVIDE ( [Total wear error (s)], [Laps scored for wear] )
+		formatString: 0.000
+		displayFolder: Trust\2 Derived
+		lineageTag: 195673c0-9ce9-53d2-89fa-af427f03bf34
+
+	/// Error of the machine learning model, for one model and season.
+	measure 'Model error' =
+			// Seconds for one model and log loss for the other, so a blend of rows would mean nothing.
+			IF ( HASONEVALUE ( 'Model check'[Check key] ), SUM ( 'Model check'[Model error] ) )
+		formatString: 0.0000
+		displayFolder: Trust\1 Base
+		lineageTag: 0f844864-a462-5995-8869-0c9091b481fc
+
+	/// Error of the best simple rule, for one model and season.
+	measure 'Best simple rule error' =
+			IF ( HASONEVALUE ( 'Model check'[Check key] ), SUM ( 'Model check'[Simple rule error] ) )
+		formatString: 0.0000
+		displayFolder: Trust\1 Base
+		lineageTag: ba26588d-2041-5a7c-a584-8a85aae07519
+
+	/// How far machine learning beats the best simple rule. Below zero means it lost.
+	measure 'Improvement over simple rule' =
+			// Worked out again from the two errors, so it can't disagree with the numbers shown beside it.
+			IF ( NOT ISBLANK ( [Best simple rule error] ), 1 - DIVIDE ( [Model error], [Best simple rule error] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Trust\2 Derived
+		lineageTag: 27982bda-a970-5884-a790-3a6ca2d69e81
+
+	/// Data quality checks in the latest run.
+	measure 'Checks run' =
+			COUNTROWS ( 'Data check' )
+		formatString: #,0
+		displayFolder: Trust\1 Base
+		lineageTag: 19b6565d-cbdd-5a38-82b6-baae93b939ad
+
+	/// Data quality checks that didn't pass.
+	measure 'Checks failed' =
+			SUM ( 'Data check'[Failed] )
+		formatString: #,0
+		displayFolder: Trust\1 Base
+		lineageTag: 1da6b36d-75bd-537a-b977-08cd45550eec
+
+	/// Failed checks of the kind that stops the pipeline. Should always be zero.
+	measure 'Serious checks failed' =
+			CALCULATE ( SUM ( 'Data check'[Failed] ), KEEPFILTERS ( 'Data check'[Severity] = "error" ) )
+		formatString: #,0
+		displayFolder: Trust\1 Base
+		lineageTag: b7e0854c-bc6a-5334-9f22-332a747de95d
+
+	/// Date of the latest race in the data.
+	measure 'Last race loaded' =
+			// REFRESH is a DAX keyword, so this table name must stay in quotes.
+			MAX ( 'Refresh'[Last race] )
+		formatString: d mmm yyyy
+		displayFolder: Trust\1 Base
+		lineageTag: 1fe7214a-4261-5489-9e83-de411d74e82a
+
+	/// Days since the source was last checked.
+	measure 'Days since last check for new races' =
+			// UTCNOW, because the source times are stored in UTC.
+			DATEDIFF ( MAX ( 'Refresh'[Source checked at] ), UTCNOW (), DAY )
+		formatString: #,0
+		displayFolder: Trust\1 Base
+		lineageTag: 06f691bf-5840-598f-bc30-ce2117f268ca
+
+	/// Whether the data is fit to use, in words.
+	measure 'Data status' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Checks run] ), "No checks recorded",
+			    [Serious checks failed] > 0, "Do not use: a serious check failed",
+			    [Checks failed] > 0, "Usable, with warnings",
+			    "All checks passed"
+			)
+		displayFolder: Trust\3 Decision
+		lineageTag: bf2987bf-7943-5a70-af0c-d67939a72201
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 57fdfa5d-c899-59c7-9d74-49cd8e6f9698
+		summarizeBy: none
+		sourceColumn: [Placeholder]
+
+	partition Strategy = calculated
+		mode: import
+		source = ROW ( "Placeholder", "Measures only" )

@@ -1,0 +1,13 @@
+// Race desk. Loads every lap of one race in one go (about 1,200 rows), so moving the lap slider needs
+// no further query. No track record here: per row it would repeat one calculation 1,200 times.
+// The app reads that once, from calibration.dax.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Lap[Lap], Lap[Position], Driver[Code], Driver[Driver], Driver[Team], Tyre[Tyre], Lap[Tyre age], Lap[Safety car], Lap[Band key],
+    TREATAS ( { {{RACE}} }, Race[Race key] ),
+    "Driver laps", [Driver laps],
+    "Stop chance", [Average stop chance],
+    "Stopped soon", [Stops that followed],
+    "Tyre change", [Tyre changes]
+)
+ORDER BY Lap[Lap], Lap[Position]

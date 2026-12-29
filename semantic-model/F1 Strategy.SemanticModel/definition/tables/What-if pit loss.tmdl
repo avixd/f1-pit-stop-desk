@@ -1,0 +1,22 @@
+/// Pit loss a user can try, from 5 to 45 seconds. Whole tenths, because decimals aren't exact and a filter could miss.
+table 'What-if pit loss'
+	lineageTag: bd1796e4-c99d-5a8b-815b-bf366d0131e8
+
+	column Tenths
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9e78401d-c839-5954-b70a-8c275d73c087
+		summarizeBy: none
+		sourceColumn: [Tenths]
+
+	column 'Pit loss (s)'
+		dataType: double
+		formatString: 0.0
+		lineageTag: e38b4aff-8805-59c3-8bcc-7161220f15fe
+		summarizeBy: none
+		sourceColumn: [Pit loss (s)]
+
+	partition 'What-if pit loss' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 50, 450 ), "Tenths", [Value], "Pit loss (s)", DIVIDE ( [Value], 10 ) )

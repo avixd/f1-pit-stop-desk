@@ -1,0 +1,111 @@
+/// Races. Dimension, one row per race.
+table Race
+	lineageTag: 39f2730b-1b01-5236-b80c-1cab788f4f82
+
+	/// Race identifier
+	column 'Race key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 7777f98f-480d-5f44-9471-28dc793a801a
+		summarizeBy: none
+		sourceColumn: race_key
+
+		annotation SummarizationSetBy = User
+
+	/// Season
+	column Season
+		dataType: int64
+		formatString: 0
+		lineageTag: f980383d-c982-5650-8a1b-25f2741406c7
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = User
+
+	/// Season and circuit, unique
+	column Race
+		dataType: string
+		lineageTag: b1301781-7eda-5059-9df9-90a12b2f04c2
+		summarizeBy: none
+		sourceColumn: race
+		sortByColumn: 'Race date'
+
+		annotation SummarizationSetBy = User
+
+	/// Circuit name
+	column Circuit
+		dataType: string
+		lineageTag: d4d456eb-eafc-5314-8895-5284a56463e4
+		summarizeBy: none
+		sourceColumn: circuit
+
+		annotation SummarizationSetBy = User
+
+	/// Host country
+	column Country
+		dataType: string
+		lineageTag: 1cd664cd-0644-5708-b651-eb3723d17e06
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = User
+
+	/// Race day, UTC
+	column 'Race date'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 7b4f5a10-b1b8-5492-b491-e7951165a322
+		summarizeBy: none
+		sourceColumn: race_date
+
+		annotation SummarizationSetBy = User
+
+	/// Race length in laps
+	column 'Race laps'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6beadc54-c9d2-5374-8439-20f1e2bc6000
+		summarizeBy: none
+		sourceColumn: race_laps
+
+		annotation SummarizationSetBy = User
+
+	/// Median track temperature in degrees Celsius
+	column 'Track temperature (C)'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 0aad8a30-6b9a-5990-8ab3-d14d72435615
+		summarizeBy: none
+		sourceColumn: track_temp_c
+
+		annotation SummarizationSetBy = User
+
+	/// True if the race had a safety car, virtual safety car or red flag
+	column 'Had safety car'
+		dataType: boolean
+		lineageTag: 5325d4cd-409a-5686-a3ef-b200a5a5c143
+		summarizeBy: none
+		sourceColumn: had_safety_car
+
+		annotation SummarizationSetBy = User
+
+	/// True if any driver used wet-weather tyres
+	column 'Wet tyres used'
+		dataType: boolean
+		lineageTag: 16c34445-951d-58a1-b141-d47c346110b0
+		summarizeBy: none
+		sourceColumn: wet_tyres_used
+
+		annotation SummarizationSetBy = User
+
+	partition Race = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_race"]}[Data],
+					Kept = Table.SelectColumns(Table, {"race_key", "season", "race", "circuit", "country", "race_date", "race_laps", "track_temp_c", "had_safety_car", "wet_tyres_used"})
+				in
+					Kept

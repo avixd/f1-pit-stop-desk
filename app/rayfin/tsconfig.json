@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.data.tsbuildinfo",
+    "outDir": ".temp/compiled",
+    "rootDir": ".",
+    "composite": true,
+    "declaration": true,
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "module": "nodenext",
+    "moduleResolution": "nodenext"
+  },
+  "include": ["data/**/*"],
+  "exclude": [".temp/**/*"]
+}

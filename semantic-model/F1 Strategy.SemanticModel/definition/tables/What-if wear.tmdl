@@ -1,0 +1,22 @@
+/// Tyre wear a user can try, from 0 to 0.300 seconds per lap of tyre age. Whole thousandths.
+table 'What-if wear'
+	lineageTag: 9cced4c0-95bd-5f62-aac1-cea69c5aab89
+
+	column Thousandths
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8164a1c0-4976-5e6a-8594-562b4f633b73
+		summarizeBy: none
+		sourceColumn: [Thousandths]
+
+	column Wear
+		dataType: double
+		formatString: 0.000
+		lineageTag: 410ea715-5baf-5142-b39b-6e2faf1b3852
+		summarizeBy: none
+		sourceColumn: [Wear]
+
+	partition 'What-if wear' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 0, 300 ), "Thousandths", [Value], "Wear", DIVIDE ( [Value], 1000 ) )

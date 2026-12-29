@@ -1,0 +1,45 @@
+/// Error of the wear estimate. Fact, one row per race.
+table 'Wear error'
+	lineageTag: 6f7aa95c-6721-5476-861d-c0eabc31701c
+
+	/// Race identifier; joins to mart_race
+	column 'Race key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c3eed766-14bf-53c9-8c8f-3550a10a6800
+		summarizeBy: none
+		sourceColumn: race_key
+
+		annotation SummarizationSetBy = User
+
+	/// Mean absolute error in seconds
+	column Error
+		dataType: double
+		isHidden
+		lineageTag: 1d7539a8-cec9-5124-abb2-ec6014cdc639
+		summarizeBy: none
+		sourceColumn: error_s
+
+		annotation SummarizationSetBy = User
+
+	/// Laps behind the error, used as its weight
+	column 'Laps scored'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2830049f-41b7-5666-8244-db47e4bdd10b
+		summarizeBy: none
+		sourceColumn: laps_scored
+
+		annotation SummarizationSetBy = User
+
+	partition 'Wear error' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_wear_error"]}[Data],
+					Kept = Table.SelectColumns(Table, {"race_key", "error_s", "laps_scored"})
+				in
+					Kept

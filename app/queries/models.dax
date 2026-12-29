@@ -1,0 +1,10 @@
+// Both models against the best simple rule.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Model check'[Check key], 'Model check'[Model], 'Model check'[Seasons], 'Model check'[Use], 'Model check'[Error measure], 'Model check'[Best simple rule], 'Model check'[Target met],
+    'Model check'[Rule in use],
+    "Best simple rule error", [Best simple rule error],
+    "Model error", [Model error],
+    "Improvement", [Improvement over simple rule]
+)
+ORDER BY 'Model check'[Check key]

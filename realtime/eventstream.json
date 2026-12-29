@@ -1,0 +1,12 @@
+{
+  "sources": [{"name": "race-replay", "type": "CustomEndpoint", "properties": {}}],
+  "destinations": [{
+    "name": "f1-telemetry-db", "type": "Eventhouse",
+    "properties": {"dataIngestionMode": "DirectIngestion", "workspaceId": "SET_ON_DEPLOY", "itemId": "SET_ON_DEPLOY", "tableName": "telemetry_raw",
+                   "connectionName": "f1-replay-direct", "mappingRuleName": "telemetry_json"},
+    "inputNodes": [{"name": "f1_replay-stream"}]
+  }],
+  "streams": [{"name": "f1_replay-stream", "type": "DefaultStream", "properties": {}, "inputNodes": [{"name": "race-replay"}]}],
+  "operators": [],
+  "compatibilityLevel": "1.1"
+}

@@ -1,0 +1,8 @@
+// Measured pace and wear by tyre, with standard errors, all races.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Tyre[Tyre key], Tyre[Tyre], Tyre[Fresh pace error], Tyre[Wear error], Tyre[Races measured],
+    "Fresh pace", [Fresh pace against medium (s)],
+    "Wear", [Average wear by tyre]
+)
+ORDER BY Tyre[Tyre key]

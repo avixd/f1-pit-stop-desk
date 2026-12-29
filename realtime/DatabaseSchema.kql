@@ -1,0 +1,23 @@
+// Tables and functions for the race replay. Every row comes from a past race, sent again on purpose.
+// Raw rows are kept exactly as they arrived, repeats included, so the feed itself can be checked.
+.create-merge table telemetry_raw (run_id:string, is_replay:bool, session_key:long, driver_number:long, seq:long, event_time:datetime, due_at:datetime, sent_at:datetime, speed:long, rpm:long, n_gear:long, throttle:long, brake:long, drs:long) with (docstring = "Car readings as they arrived, repeats included. Replay of a past race, not live.")
+
+.create-or-alter table telemetry_raw ingestion json mapping 'telemetry_json' '[{"column":"run_id","Properties":{"path":"$.run_id"}},{"column":"is_replay","Properties":{"path":"$.is_replay"}},{"column":"session_key","Properties":{"path":"$.session_key"}},{"column":"driver_number","Properties":{"path":"$.driver_number"}},{"column":"seq","Properties":{"path":"$.seq"}},{"column":"event_time","Properties":{"path":"$.event_time"}},{"column":"due_at","Properties":{"path":"$.due_at"}},{"column":"sent_at","Properties":{"path":"$.sent_at"}},{"column":"speed","Properties":{"path":"$.speed"}},{"column":"rpm","Properties":{"path":"$.rpm"}},{"column":"n_gear","Properties":{"path":"$.n_gear"}},{"column":"throttle","Properties":{"path":"$.throttle"}},{"column":"brake","Properties":{"path":"$.brake"}},{"column":"drs","Properties":{"path":"$.drs"}}]'
+
+// Streaming ingestion makes a row searchable in seconds. The default waits to build larger files, which suits batch loads.
+.alter table telemetry_raw policy streamingingestion enable
+
+// 30 days is longer than the trial has left, and keeps storage small.
+.alter-merge table telemetry_raw policy retention softdelete = 30d recoverability = disabled
+
+// One row per reading. The earliest copy wins, so a late repeat can't replace the real value.
+.create-or-alter function with (docstring = "One row per car reading, repeats removed") telemetry_clean(run:string) { telemetry_raw | where run_id == run | summarize arg_min(sent_at, *) by driver_number, seq }
+
+// Must agree with f1.replay.health(), car by car.
+.create-or-alter function with (docstring = "Per car: rows received, repeats, missing, late, and the longest silence") feed_health(run:string, late_after_s:real = 3.0, silent_after_s:real = 10.0) { let first = telemetry_clean(run) | extend delay_s = (sent_at - due_at) / 1s; let gaps = first | sort by driver_number asc, event_time asc | extend gap_s = iff(prev(driver_number) == driver_number, (event_time - prev(event_time)) / 1s, real(null)) | summarize longest_gap_s = round(max(gap_s), 3) by driver_number; let sums = first | summarize unique = count(), late = countif(delay_s > late_after_s), low = min(seq), high = max(seq) by driver_number; telemetry_raw | where run_id == run | summarize received = count() by driver_number | join kind=inner sums on driver_number | join kind=inner gaps on driver_number | project driver_number, received, unique, late, longest_gap_s, duplicates = received - unique, missing = high - low + 1 - unique, went_silent = longest_gap_s > silent_after_s | order by driver_number asc }
+
+// Time from the sender to being searchable. Uses the arrival time that the database itself records.
+.create-or-alter function with (docstring = "Seconds from sent to searchable") feed_delay(run:string) { telemetry_raw | where run_id == run | extend delay_s = (ingestion_time() - sent_at) / 1s | summarize rows = count(), p50_s = percentile(delay_s, 50), p95_s = percentile(delay_s, 95), worst_s = max(delay_s) }
+
+// Car speed in 10-second steps, for a chart. Reads clean rows, so repeats can't pull the average.
+.create-or-alter function with (docstring = "Average and top speed per car in 10-second steps") speed_trace(run:string) { telemetry_clean(run) | summarize average_kmh = round(avg(speed), 1), top_kmh = max(speed) by driver_number, bin(event_time, 10s) | order by driver_number asc, event_time asc }

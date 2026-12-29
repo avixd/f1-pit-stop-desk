@@ -1,0 +1,10 @@
+// One card per driver in a race. The tyre plan and positions come from race_desk.dax, which the app has often loaded already.
+// Drivers who completed no lap are left out, because every figure would be blank.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Driver[Code], Driver[Driver], Driver[Team], Driver[Car number], Driver[Finish position], Driver[Result],
+    TREATAS ( { {{RACE}} }, Race[Race key] ),
+    "Driver laps", [Driver laps],
+    "Stops", [Tyre changes]
+)
+ORDER BY Driver[Finish position], Driver[Code]

@@ -1,0 +1,87 @@
+/// Tyres, with pace and wear measured across all races. Dimension, one row per tyre.
+table Tyre
+	lineageTag: 6af0d9e8-8c1b-5397-9fd7-9f959ce025ce
+
+	/// 1 is softest; also the sort order
+	column 'Tyre key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 6267ba2f-ee1e-51ba-8437-208810452965
+		summarizeBy: none
+		sourceColumn: tyre_key
+
+		annotation SummarizationSetBy = User
+
+	/// Tyre name
+	column Tyre
+		dataType: string
+		lineageTag: b8b2f1a1-728d-5502-97ca-384f9259dfd4
+		summarizeBy: none
+		sourceColumn: tyre
+		sortByColumn: 'Tyre key'
+
+		annotation SummarizationSetBy = User
+
+	/// Fresh-tyre pace against medium in seconds a lap; negative is faster
+	column 'Fresh pace'
+		dataType: double
+		isHidden
+		formatString: 0.000
+		lineageTag: cb7562a4-05b6-505c-bed6-3d759f9c8306
+		summarizeBy: none
+		sourceColumn: fresh_pace_s
+
+		annotation SummarizationSetBy = User
+
+	/// Standard error of that pace
+	column 'Fresh pace error'
+		dataType: double
+		formatString: 0.000
+		lineageTag: eb415cff-7e43-58b3-bd86-d8ad03d720b6
+		summarizeBy: none
+		sourceColumn: fresh_pace_se
+
+		annotation SummarizationSetBy = User
+
+	/// Average wear in seconds per lap of tyre age
+	column 'Wear per lap'
+		dataType: double
+		isHidden
+		formatString: 0.000
+		lineageTag: 5a6d4acb-d0a9-5c1f-ace1-9fc1dea659b0
+		summarizeBy: none
+		sourceColumn: wear_s_per_lap
+
+		annotation SummarizationSetBy = User
+
+	/// Standard error of the wear
+	column 'Wear error'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 21c777f4-d2f1-5e6a-9ec4-052610e4ca1c
+		summarizeBy: none
+		sourceColumn: wear_se
+
+		annotation SummarizationSetBy = User
+
+	/// Races behind the figures
+	column 'Races measured'
+		dataType: double
+		formatString: 0
+		lineageTag: 094d2a4f-362a-5c1f-b95d-421e05c8d03e
+		summarizeBy: none
+		sourceColumn: races_measured
+
+		annotation SummarizationSetBy = User
+
+	partition Tyre = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_tyre"]}[Data],
+					Kept = Table.SelectColumns(Table, {"tyre_key", "tyre", "fresh_pace_s", "fresh_pace_se", "wear_s_per_lap", "wear_se", "races_measured"})
+				in
+					Kept

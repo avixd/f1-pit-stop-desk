@@ -1,0 +1,31 @@
+relationship 489126b1-0858-5472-b2a2-1b2be23bc160
+	fromColumn: Lap.'Race key'
+	toColumn: Race.'Race key'
+
+relationship b8059e8f-3f75-5802-bc4c-9f540f9100f1
+	fromColumn: Lap.'Entry key'
+	toColumn: Driver.'Entry key'
+
+relationship 6a9ae996-9940-5266-a55b-12731e7d02c6
+	fromColumn: Lap.'Tyre key'
+	toColumn: Tyre.'Tyre key'
+
+relationship a18c7d75-80e9-593f-9438-39df36279112
+	fromColumn: Lap.'Band key'
+	toColumn: 'Chance band'.'Band key'
+
+relationship ce696615-3dc0-5dc8-9d00-00f5e4833449
+	fromColumn: 'Break-even'.'Race key'
+	toColumn: Race.'Race key'
+
+relationship fb8fb838-6d80-5d93-bc8b-6fee52a61114
+	fromColumn: 'Expected wear'.'Race key'
+	toColumn: Race.'Race key'
+
+relationship caeea2f9-6ceb-54be-b0d8-917d4a70dfa5
+	fromColumn: 'Expected wear'.'Tyre key'
+	toColumn: Tyre.'Tyre key'
+
+relationship 74a05fb3-d6d1-5c83-a6ef-5cea5af6e019
+	fromColumn: 'Wear error'.'Race key'
+	toColumn: Race.'Race key'

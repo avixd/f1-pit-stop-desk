@@ -1,0 +1,34 @@
+# How the app is hosted and what it may reach. The app sends only query text; the model below is
+# resolved by Fabric, so nobody can point the app at a different one from the browser.
+id: f1-pit-stop-desk
+name: Pit Stop Desk
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+    allowedRedirectUris: # only the live app may receive a sign-in
+      - https://your-app.webapp.fabricapps.net
+  data:
+    enabled: true
+    dialect: postgresql # the only database a Pro workspace supports
+  storage:
+    enabled: false
+  staticHosting:
+    enabled: true
+    assetAccess: protected # viewers must sign in
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+connectors:
+  - name: raceModel
+    type: fabric-semanticmodel
+    version: "1"
+    config:
+      workspaceId: 00000000-0000-0000-0000-000000000000 # your own F1-App workspace
+      itemId: 00000000-0000-0000-0000-000000000000 # your own copy of the F1 Strategy semantic model
+    auth:
+      type: delegated # each viewer's own permission on the model applies
+    operations:
+      - name: executeQuery

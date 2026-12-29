@@ -1,0 +1,91 @@
+/// Data quality checks of the latest run. Standalone, one row per check.
+table 'Data check'
+	lineageTag: b344ce88-3e61-5b14-9621-7de7cf2cd60e
+
+	/// Row number
+	column 'Check key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: f44c6fa3-64bd-5c30-807c-e7905d90031f
+		summarizeBy: none
+		sourceColumn: check_key
+
+		annotation SummarizationSetBy = User
+
+	/// silver, gold or score
+	column Layer
+		dataType: string
+		lineageTag: dde36c9b-bf95-51c2-93ac-a238a160dcdd
+		summarizeBy: none
+		sourceColumn: layer
+
+		annotation SummarizationSetBy = User
+
+	/// What was checked
+	column Check
+		dataType: string
+		lineageTag: 3635d965-216e-5682-bf40-d010d56be41c
+		summarizeBy: none
+		sourceColumn: check
+
+		annotation SummarizationSetBy = User
+
+	/// Quality dimension
+	column Dimension
+		dataType: string
+		lineageTag: 5cf7d6ac-96a2-5ac6-b730-09b9ede6cf2b
+		summarizeBy: none
+		sourceColumn: dimension
+
+		annotation SummarizationSetBy = User
+
+	/// error or warn
+	column Severity
+		dataType: string
+		lineageTag: 8bff810f-7f99-5f24-a4a8-a2a645c8f39c
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if the check failed, otherwise 0
+	column Failed
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a0a999db-5d25-5634-a143-8d11785ccd5e
+		summarizeBy: none
+		sourceColumn: failed
+
+		annotation SummarizationSetBy = User
+
+	/// Value found
+	column Observed
+		dataType: double
+		formatString: 0.###
+		lineageTag: 74055f27-b944-5470-84e4-dad6d49ff6e0
+		summarizeBy: none
+		sourceColumn: observed
+
+		annotation SummarizationSetBy = User
+
+	/// Limit
+	column Expected
+		dataType: string
+		lineageTag: 54b56607-4026-5a81-aa7e-763d3984ac31
+		summarizeBy: none
+		sourceColumn: expected
+
+		annotation SummarizationSetBy = User
+
+	partition 'Data check' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_data_check"]}[Data],
+					Kept = Table.SelectColumns(Table, {"check_key", "layer", "check", "dimension", "severity", "failed", "observed", "expected"})
+				in
+					Kept

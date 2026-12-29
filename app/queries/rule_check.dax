@@ -1,0 +1,7 @@
+// How far the break-even rule can be trusted, all seasons.
+EVALUATE
+ROW (
+    "Dry races", [Dry races compared],
+    "Agreement", [Rule agreement],
+    "Constant guess", [Agreement by always guessing]
+)

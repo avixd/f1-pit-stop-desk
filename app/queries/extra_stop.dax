@@ -1,0 +1,17 @@
+// What-if for one race. Filters on the two what-if tables are added only when the user enters a value.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Race],
+    TREATAS ( { {{RACE}} }, Race[Race key] ),
+    TREATAS ( { {{FROM_STOPS}} }, 'Break-even'[From stops] ){{WHAT_IF}},
+    "Pit loss used", [Pit loss used (s)],
+    "Circuit pit loss", [Pit loss (s)],
+    "Wear used", [Wear used],
+    "Measured wear", [Measured wear],
+    "Break-even wear", [Break-even wear],
+    "Break-even low", [Break-even wear low],
+    "Break-even high", [Break-even wear high],
+    "Net gain", [Net gain of one more stop (s)],
+    "Call", [One more stop: call],
+    "Typical stops", [Typical stops]
+)

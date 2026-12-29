@@ -1,0 +1,9 @@
+// How often each band of chances was right, per season. Small and the same for every user.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Season], 'Chance band'[Band key], 'Chance band'[Chance band],
+    "Calls made", [Calls made],
+    "Average stop chance", [Average stop chance],
+    "Actual stop rate", [Actual stop rate]
+)
+ORDER BY Race[Season], 'Chance band'[Band key]

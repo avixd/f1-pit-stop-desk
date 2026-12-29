@@ -1,0 +1,12 @@
+// Is the data fit to use? One row.
+EVALUATE
+ROW (
+    "Status", [Data status],
+    "Checks run", [Checks run],
+    "Checks failed", [Checks failed],
+    "Serious", [Serious checks failed],
+    "Races", [Races],
+    "Last race", [Last race loaded],
+    "Days since check", [Days since last check for new races],
+    "Wear error", [Wear error (s)]
+)

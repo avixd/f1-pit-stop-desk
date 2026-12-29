@@ -1,0 +1,272 @@
+{
+  "properties": {
+    "description": "Loads OpenF1 race data, checks it, trains if asked, scores pit-stop chances and break-even wear, and publishes the business layer.",
+    "activities": [
+      {
+        "name": "01_bronze",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.03:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "13cb4d3d-7bc4-56d3-b991-2e5d46a0cf28",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "seasons": {
+              "value": {
+                "value": "@pipeline().parameters.seasons",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "force_reload": {
+              "value": {
+                "value": "@pipeline().parameters.force_reload",
+                "type": "Expression"
+              },
+              "type": "bool"
+            },
+            "refresh_recent_days": {
+              "value": {
+                "value": "@pipeline().parameters.refresh_recent_days",
+                "type": "Expression"
+              },
+              "type": "int"
+            }
+          },
+          "sessionTag": "f1_refresh"
+        }
+      },
+      {
+        "name": "02_silver",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "01_bronze",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "9752db2d-9d54-5465-986f-ffc54039f007",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "f1_refresh"
+        }
+      },
+      {
+        "name": "03_gold",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "02_silver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "54211093-8ae5-5849-af82-1555adf19e05",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "f1_refresh"
+        }
+      },
+      {
+        "name": "if_training",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "03_gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@pipeline().parameters.run_training",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "04_train",
+              "type": "TridentNotebook",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 120,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "notebookId": "bfe88551-639c-50ad-9584-b7c9696baeec",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "run_id": {
+                    "value": {
+                      "value": "@pipeline().RunId",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pass_mark": {
+                    "value": {
+                      "value": "@pipeline().parameters.pass_mark",
+                      "type": "Expression"
+                    },
+                    "type": "float"
+                  }
+                },
+                "sessionTag": "f1_refresh"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "05_score",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "if_training",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "1b7fe0a3-071a-5b39-bfc2-033cd678c3c3",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "f1_refresh"
+        }
+      },
+      {
+        "name": "07_publish",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "05_score",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "ca8b3e7d-c981-5f71-9b8e-afe88474b39a",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "reload_model": {
+              "value": {
+                "value": "@pipeline().parameters.reload_model",
+                "type": "Expression"
+              },
+              "type": "bool"
+            }
+          },
+          "sessionTag": "f1_refresh"
+        }
+      }
+    ],
+    "parameters": {
+      "seasons": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "force_reload": {
+        "type": "bool",
+        "defaultValue": false
+      },
+      "refresh_recent_days": {
+        "type": "int",
+        "defaultValue": -1
+      },
+      "pass_mark": {
+        "type": "float",
+        "defaultValue": -1.0
+      },
+      "run_training": {
+        "type": "bool",
+        "defaultValue": true
+      },
+      "reload_model": {
+        "type": "bool",
+        "defaultValue": true
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+/// Inputs for deciding on one more stop. Fact, one row per race and stop count.
+table 'Break-even'
+	lineageTag: 3509ea2b-7dc7-5141-87d3-53bd33ba6622
+
+	/// Race identifier; joins to mart_race
+	column 'Race key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3a8fca1-03ee-5c8a-8d01-4ab34ec3e61f
+		summarizeBy: none
+		sourceColumn: race_key
+
+		annotation SummarizationSetBy = User
+
+	/// Stops before adding one
+	column 'From stops'
+		dataType: int64
+		formatString: 0
+		lineageTag: 67cf9240-c5c0-5a4c-97f9-c4ff01b8bae6
+		summarizeBy: none
+		sourceColumn: from_stops
+
+		annotation SummarizationSetBy = User
+
+	/// Stops after adding one
+	column 'To stops'
+		dataType: int64
+		formatString: 0
+		lineageTag: a377b2ec-c8f5-5a16-9097-78c398cbfa05
+		summarizeBy: none
+		sourceColumn: to_stops
+
+		annotation SummarizationSetBy = User
+
+	/// Seconds lost per stop, lower quartile
+	column 'Pit loss low'
+		dataType: double
+		isHidden
+		lineageTag: 5ffd55c3-e8e7-5958-8a89-f7414b94ffb9
+		summarizeBy: none
+		sourceColumn: pit_loss_low_s
+
+		annotation SummarizationSetBy = User
+
+	/// Seconds lost per stop, median
+	column 'Pit loss'
+		dataType: double
+		isHidden
+		lineageTag: 505c5568-63cd-58e6-a25d-d1ef2c918493
+		summarizeBy: none
+		sourceColumn: pit_loss_s
+
+		annotation SummarizationSetBy = User
+
+	/// Seconds lost per stop, upper quartile
+	column 'Pit loss high'
+		dataType: double
+		isHidden
+		lineageTag: 617beafd-04ff-5c57-b593-c9102c943070
+		summarizeBy: none
+		sourceColumn: pit_loss_high_s
+
+		annotation SummarizationSetBy = User
+
+	/// Fall in total tyre age, in laps, from the extra stop
+	column 'Tyre-age laps saved'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8e6b02f9-3c24-5ce9-a95a-ee3e26c8b2d2
+		summarizeBy: none
+		sourceColumn: age_laps_saved
+
+		annotation SummarizationSetBy = User
+
+	/// Wear measured in the race, in seconds per lap of tyre age; empty for wet races
+	column 'Measured wear'
+		dataType: double
+		isHidden
+		lineageTag: 9a216e7f-62db-5025-93bd-655894a50cd2
+		summarizeBy: none
+		sourceColumn: measured_wear_s
+
+		annotation SummarizationSetBy = User
+
+	/// Laps behind the measured wear
+	column 'Laps measured'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 64510812-a6fb-5ecc-b39c-1beb0c4fe85e
+		summarizeBy: none
+		sourceColumn: laps_measured
+
+		annotation SummarizationSetBy = User
+
+	/// Median tyre changes by finishers
+	column 'Typical stops'
+		dataType: double
+		isHidden
+		lineageTag: 932d9695-cf30-5c0d-bef1-7c1fe4eb85d5
+		summarizeBy: none
+		sourceColumn: typical_stops
+
+		annotation SummarizationSetBy = User
+
+	partition 'Break-even' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_break_even"]}[Data],
+					Kept = Table.SelectColumns(Table, {"race_key", "from_stops", "to_stops", "pit_loss_low_s", "pit_loss_s", "pit_loss_high_s", "age_laps_saved", "measured_wear_s", "laps_measured", "typical_stops"})
+				in
+					Kept

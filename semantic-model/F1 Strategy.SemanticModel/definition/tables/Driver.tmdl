@@ -1,0 +1,81 @@
+/// A driver's entry in one race, because drivers change teams. Dimension, one row per driver in a race.
+table Driver
+	lineageTag: f1b18713-6c2c-5a08-81d6-9a962ec5574c
+
+	/// race_key times 1,000 plus car number
+	column 'Entry key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: be0c38c4-745c-56c1-b241-aa63bb49c15e
+		summarizeBy: none
+		sourceColumn: entry_key
+
+		annotation SummarizationSetBy = User
+
+	/// Driver's name
+	column Driver
+		dataType: string
+		lineageTag: b001eb07-3f9b-5496-839d-dcaa41fd9518
+		summarizeBy: none
+		sourceColumn: driver
+
+		annotation SummarizationSetBy = User
+
+	/// Three-letter code
+	column Code
+		dataType: string
+		lineageTag: 74c019c5-dcaa-5968-994d-4670df658fec
+		summarizeBy: none
+		sourceColumn: code
+
+		annotation SummarizationSetBy = User
+
+	/// Team at that race
+	column Team
+		dataType: string
+		lineageTag: 7121ab3e-d175-58f8-9472-b94de0c5d229
+		summarizeBy: none
+		sourceColumn: team
+
+		annotation SummarizationSetBy = User
+
+	/// Car number
+	column 'Car number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 04371381-da40-5f52-abf9-d38df933d6c7
+		summarizeBy: none
+		sourceColumn: car_number
+
+		annotation SummarizationSetBy = User
+
+	/// Official finishing position
+	column 'Finish position'
+		dataType: double
+		formatString: 0
+		lineageTag: 64c47755-cb33-5c16-acbd-b9d71aa97455
+		summarizeBy: none
+		sourceColumn: finish_position
+
+		annotation SummarizationSetBy = User
+
+	/// Finished, Did not finish, Did not start, Disqualified or Unknown
+	column Result
+		dataType: string
+		lineageTag: 84fe564d-d19e-5b5f-bc78-6d6ff78f29b5
+		summarizeBy: none
+		sourceColumn: result
+
+		annotation SummarizationSetBy = User
+
+	partition Driver = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_entry"]}[Data],
+					Kept = Table.SelectColumns(Table, {"entry_key", "driver", "code", "team", "car_number", "finish_position", "result"})
+				in
+					Kept

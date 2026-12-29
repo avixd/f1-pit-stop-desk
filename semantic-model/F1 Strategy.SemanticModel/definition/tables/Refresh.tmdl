@@ -1,0 +1,55 @@
+/// How fresh the data is. Standalone, one row per whole model, one row.
+table Refresh
+	lineageTag: 5ef03e01-fbbe-5d36-992e-c65b88811500
+
+	/// Always 1
+	column 'Refresh key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 3088113e-a79a-5579-8a7e-86a5a9315c0a
+		summarizeBy: none
+		sourceColumn: refresh_key
+
+		annotation SummarizationSetBy = User
+
+	/// Last successful check of the source for new races, UTC
+	column 'Source checked at'
+		dataType: dateTime
+		formatString: d mmm yyyy hh:nn
+		lineageTag: 06ee932c-80b5-5d34-904b-59cd94669ff4
+		summarizeBy: none
+		sourceColumn: source_checked_at
+
+		annotation SummarizationSetBy = User
+
+	/// When this layer was built, UTC
+	column 'Published at'
+		dataType: dateTime
+		formatString: d mmm yyyy hh:nn
+		lineageTag: b12850d8-572a-5d3e-83a4-154615cd3821
+		summarizeBy: none
+		sourceColumn: published_at
+
+		annotation SummarizationSetBy = User
+
+	/// Latest race loaded
+	column 'Last race'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 5bcccd19-43a5-5a7a-94f4-e49fd608aa7a
+		summarizeBy: none
+		sourceColumn: last_race_date
+
+		annotation SummarizationSetBy = User
+
+	partition Refresh = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_refresh"]}[Data],
+					Kept = Table.SelectColumns(Table, {"refresh_key", "source_checked_at", "published_at", "last_race_date"})
+				in
+					Kept

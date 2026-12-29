@@ -1,0 +1,150 @@
+{
+  "frozen_at": "2026-12-29T12:52:24+00:00",
+  "tables": {
+    "dim_driver": {
+      "rows": 1903,
+      "columns": 5,
+      "fingerprint": "07354470553df4ba"
+    },
+    "dim_session": {
+      "rows": 93,
+      "columns": 7,
+      "fingerprint": "e40a84b2db038cd8"
+    },
+    "fact_break_even": {
+      "rows": 186,
+      "columns": 15,
+      "fingerprint": "4bd1372bf21e91f9"
+    },
+    "fact_lap": {
+      "rows": 104280,
+      "columns": 31,
+      "fingerprint": "05432b85fddc189f"
+    },
+    "fact_model_drift": {
+      "rows": 91,
+      "columns": 6,
+      "fingerprint": "0eff9e3806021020"
+    },
+    "fact_pit_probability": {
+      "rows": 45522,
+      "columns": 7,
+      "fingerprint": "6d6c7572146775af"
+    },
+    "fact_result": {
+      "rows": 1903,
+      "columns": 7,
+      "fingerprint": "87a70f189f65eba8"
+    },
+    "fact_scenario": {
+      "rows": 30126,
+      "columns": 8,
+      "fingerprint": "312ce673be8891f3"
+    },
+    "fact_stint": {
+      "rows": 5379,
+      "columns": 8,
+      "fingerprint": "e05e8eef1628165f"
+    },
+    "fact_strategy": {
+      "rows": 507,
+      "columns": 13,
+      "fingerprint": "bf488082ab0399f7"
+    },
+    "fact_tyre_pace": {
+      "rows": 3,
+      "columns": 8,
+      "fingerprint": "5c2c6ef75f07f77b"
+    },
+    "fact_wear_curve": {
+      "rows": 8424,
+      "columns": 7,
+      "fingerprint": "d962442601e73a25"
+    },
+    "mart_break_even": {
+      "rows": 186,
+      "columns": 10,
+      "fingerprint": "9a5aec6aafd11883"
+    },
+    "mart_chance_band": {
+      "rows": 6,
+      "columns": 2,
+      "fingerprint": "873634786a41be91"
+    },
+    "mart_data_check": {
+      "rows": 70,
+      "columns": 8,
+      "fingerprint": "ff0131d1b94f623a"
+    },
+    "mart_entry": {
+      "rows": 1903,
+      "columns": 7,
+      "fingerprint": "90ebded7ca353e93"
+    },
+    "mart_lap": {
+      "rows": 104280,
+      "columns": 12,
+      "fingerprint": "c44b4daa956d3a4a"
+    },
+    "mart_model_check": {
+      "rows": 6,
+      "columns": 12,
+      "fingerprint": "14e9afdbaf15067a"
+    },
+    "mart_race": {
+      "rows": 93,
+      "columns": 10,
+      "fingerprint": "1d77d7332374e4c6"
+    },
+    "mart_refresh": {
+      "rows": 1,
+      "columns": 5,
+      "fingerprint": "ddd4409f50b83515"
+    },
+    "mart_tyre": {
+      "rows": 6,
+      "columns": 7,
+      "fingerprint": "ebda05f8638016c4"
+    },
+    "mart_wear": {
+      "rows": 9765,
+      "columns": 4,
+      "fingerprint": "3f0c35241d078117"
+    },
+    "mart_wear_error": {
+      "rows": 91,
+      "columns": 3,
+      "fingerprint": "66089a1d408a62ad"
+    },
+    "ops_ingestion_log": {
+      "rows": 5516,
+      "columns": 7,
+      "fingerprint": "f89a01cc94b31e16"
+    },
+    "ops_model_metrics": {
+      "rows": 9,
+      "columns": 12,
+      "fingerprint": "c12297a478a44898"
+    },
+    "ops_pit_model_metrics": {
+      "rows": 3,
+      "columns": 15,
+      "fingerprint": "1f51de25ef6e30d2"
+    },
+    "ops_quality_results": {
+      "rows": 773,
+      "columns": 8,
+      "fingerprint": "e2466fa2d340f54c"
+    },
+    "ops_sensitivity": {
+      "rows": 7,
+      "columns": 7,
+      "fingerprint": "953f212efea3adac"
+    },
+    "ops_step_log": {
+      "rows": 53,
+      "columns": 8,
+      "fingerprint": "71fc247e1422dbd8"
+    }
+  }
+}

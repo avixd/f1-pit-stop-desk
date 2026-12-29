@@ -1,0 +1,8 @@
+// The checks behind the warning count.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Data check'[Check key], 'Data check'[Layer], 'Data check'[Check], 'Data check'[Severity], 'Data check'[Observed], 'Data check'[Expected],
+    KEEPFILTERS ( TREATAS ( { 1 }, 'Data check'[Failed] ) ),
+    "Failed", [Checks failed]
+)
+ORDER BY 'Data check'[Check key]
