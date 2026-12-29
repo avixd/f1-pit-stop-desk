@@ -133,6 +133,9 @@ agree, two = ((dry.measured_wear_s > dry.break_even_s) == (dry.typical_stops >= 
 got = app("rule_check")
 same("rule check", got.to_numpy(float), [len(dry), agree, max(two, 1 - two)])
 
+got = app("decision_review").sort_values("Race key")
+same("typical stops beside saved decisions", got["Typical stops"], second.typical_stops)
+
 # 5. Trust
 d = drift.merge(session, on=["year", "circuit_short_name"]).drop_duplicates(["year", "circuit_short_name"], keep=False)
 status = app("data_status")

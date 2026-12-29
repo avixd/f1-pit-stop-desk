@@ -14,9 +14,11 @@ Two videos by Bas Dohmen set it:
 | Risk | Control | Checked by |
 | --- | --- | --- |
 | Code sends data to another website | A Content Security Policy, added at build time, allows only the app and its own Microsoft backend | `tests/test_security.py`, `scripts/attack_lab.py`, `tools/live_security_check.py` |
+| Someone has to trust that claim | The **Protection** tab runs a harmless leak test in the reader's own browser and shows the result | `app/src/lib/protection.ts`; tested with and without the rule |
 | Server code sends data out, where that policy can't reach | There are no server functions or file storage | `tests/test_security.py` |
 | Text steers an AI | No step gives text to an AI model | `tests/test_security.py` |
-| Text runs as code or hides itself | React shows it as plain text; nothing turns text into markup | Tests, and a live save |
+| Text runs as code | React shows it as plain text, and the browser refuses to turn text into markup (Trusted Types) | Tests, and a live save |
+| Text hides instructions in characters nobody can see | Invisible characters are removed before a decision is saved | `app/src/lib/protection.test.ts` |
 | Typed text becomes a query | Only whole numbers go into DAX | `app/src/lib/queries.test.ts` |
 | A race message changes results | Safety car messages must match exact wording | `tests/test_security.py`; new wording is listed by the live check |
 | A stranger opens the app or its data | Sign-in needed for pages, code, decisions and race data | Live check |
@@ -32,10 +34,10 @@ Two videos by Bas Dohmen set it:
 | --- | --- |
 | Rogue button, no browser rule (the control) | 5 of 5 |
 | Rogue button, with the browser rule | 0 of 5 |
-| Five injected texts | 0 of 25 |
+| Six injected texts, one of them invisible | 0 of 30 |
 | Three bad numbers or query text | 0 of 15 |
 
-**Live check:** 11 of 11 passed on 28 December 2026. Two race-message checks added since passed on 29 December, across 6,230 different messages. After the Drivers tab was published at 07:25 that day, all 13 ran again: 13 of 13.
+**Live check:** 11 of 11 passed on 28 December 2026. Two race-message checks added since passed on 29 December, across 6,230 different messages. After the Drivers tab was published at 07:25 that day, all 13 ran again: 13 of 13. They passed once more at 08:38, after the stricter browser rule was published, and the leak test in the live app was blocked 3 of 3 times.
 
 The tests were filmed. A narrated film will be added later.
 
@@ -52,9 +54,10 @@ The tests were filmed. A narrated film will be added later.
 
 ## Remaining risks
 
+- Visible instructions are kept as ordinary words. If an AI is ever added, it must treat them as data.
 - The browser rule covers fetches from the page. It doesn't stop a link or a new window opening another site. The tests search the source for both.
 - The allowed backend address is shared with other Microsoft customers. It isn't this app's alone.
-- Outbound access protection isn't supported on trial capacity or for Fabric Apps, so it can't back up the browser rule.
+- Outbound access protection isn't supported on trial capacity or for Fabric Apps (checked again 29 December 2026), so it can't back up the browser rule.
 - The sign-in session is kept in browser storage, as in Microsoft's template. Don't use the app on a shared computer.
 
 ## Before adding a feature

@@ -89,7 +89,7 @@ erDiagram
 
 It was run again after the safety car wording fix and a full data refresh at 23:19 the same day: 66 of 66 again, and no headline figure changed.
 
-On 29 December nine checks were added for the Drivers tab: **75 of 75 passed, 13,205 values compared.**
+On 29 December nine checks were added for the Drivers tab: **75 of 75 passed, 13,205 values compared.** One more was added for the decision review: **76 of 76, 13,298 values.**
 
 The first run found two faults. Both are fixed, and each now has a test that runs without Power BI:
 

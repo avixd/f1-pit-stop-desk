@@ -13,6 +13,8 @@ export function contentPolicy(api: string): string {
     return [
         "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data:",
         `connect-src 'self' ${new URL(api).origin}`, "base-uri 'none'", "form-action 'none'", "object-src 'none'",
+        // Even if someone later writes code that turns text into markup, the browser refuses to run it.
+        "require-trusted-types-for 'script'", "trusted-types 'none'",
     ].join("; ");
 }
 

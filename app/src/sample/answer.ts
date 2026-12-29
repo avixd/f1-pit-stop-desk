@@ -22,6 +22,7 @@ function rowsFor(query: string): Row[] {
             .map((d) => extra(d, pit == null ? (d.pit_loss_s as number) : pit / 10, wear == null ? (d.measured_wear_s as number | null) : wear / 1000));
     }
     if (season != null) return all.break_even.filter((d) => d.season === season && d.from_stops === 1).map((d) => extra(d, d.pit_loss_s as number, d.measured_wear_s as number | null));
+    if (query === build("decision_review")) return all.break_even.filter((d) => d.from_stops === 1).map((d) => ({ "Race key": d.race_key, Circuit: d.circuit, Season: d.season, "Race date": d.race_date, "Typical stops": d.typical_stops }));
     for (const name of ["races", "calibration", "rule_check", "tyres", "models", "data_status", "failed_checks"]) if (query === build(name)) return all[name];
     for (const name of ["race_desk", "driver_cards", "wear"]) if (race != null && query === build(name, { RACE: race })) return all[`${name}:${race}`] ?? [];
     throw new Error("No simulated answer for this query");

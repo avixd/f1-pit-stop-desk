@@ -115,3 +115,11 @@ svg text { fill: var(--soft); font-size: 13px; }
 .plan > [data-tyre="hard"] { background: light-dark(#d9dfe3, #dfe5e8); color: #17222a; box-shadow: inset 0 0 0 1px var(--soft); }
 .plan > [data-tyre="intermediate"] { background: #1e7a45; color: #fff; }
 .plan > [data-tyre="wet"] { background: #1f5fa8; color: #fff; }
+
+.layers { display: grid; }
+.layers > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s1) var(--s5); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.layers > div:last-child { border-bottom: 0; }
+.layers dt { display: flex; justify-content: space-between; gap: var(--s3); font-weight: 600; }
+.layers dt strong { white-space: nowrap; color: var(--brand); }
+.layers dd { color: var(--soft); }
+@media (max-width: 860px) { .layers > div { grid-template-columns: minmax(0, 1fr); } }

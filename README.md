@@ -10,7 +10,7 @@ It covers 93 races and 104,280 laps, 2023 to 2026. Data loads in batches after a
 | --- | --- |
 | Data engineering | One pipeline with a check at every layer. Re-runs resume and add no duplicates |
 | Honest machine learning | Two models tested on unseen seasons against five simple rules. Both missed the 10% target set beforehand, so the simple rules are in use |
-| Semantic modelling | Every figure recalculated from source: 75 of 75 checks, 13,205 values |
+| Semantic modelling | Every figure recalculated from source: 76 of 76 checks, 13,298 values |
 | Security | A data leak and hidden-instruction attacks reproduced, then blocked. See [security](docs/security.md) |
 | An app that ends in a decision | A call, the doubt around it, and a private record of what was decided |
 

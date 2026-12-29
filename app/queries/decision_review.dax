@@ -1,0 +1,7 @@
+// What teams did in every race, to set beside saved decisions. All seasons in one small answer.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Race key], Race[Circuit], Race[Season], Race[Race date],
+    "Typical stops", [Typical stops]
+)
+ORDER BY Race[Race date]

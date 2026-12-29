@@ -4,11 +4,12 @@ import { build, day, num, useRows } from "@/lib/queries";
 import { Decisions } from "@/pages/Decisions";
 import { Drivers } from "@/pages/Drivers";
 import { ExtraStop } from "@/pages/ExtraStop";
+import { Protection } from "@/pages/Protection";
 import { StopChance } from "@/pages/StopChance";
 import { Trust } from "@/pages/Trust";
 import { Tyres } from "@/pages/Tyres";
 
-const TABS = ["One more stop", "Stop chance", "Tyres", "Drivers", "Trust", "Decisions"] as const;
+const TABS = ["One more stop", "Stop chance", "Tyres", "Drivers", "Trust", "Decisions", "Protection"] as const;
 type Tab = (typeof TABS)[number];
 const STALE_DAYS = 21; // the same limit as the pipeline's own freshness check
 
@@ -45,7 +46,7 @@ export function App() {
             <main>
                 {import.meta.env.VITE_SAMPLE === "1" && <p className="notice"><strong>Simulated data.</strong> No figure here is from a real race.</p>}
                 {age != null && age > STALE_DAYS && <p className="notice">This data was last refreshed {age} days ago. Newer races may be missing.</p>}
-                {tab === "Trust" ? <Trust /> : tab === "Decisions" ? <Decisions /> : (
+                {tab === "Trust" ? <Trust /> : tab === "Decisions" ? <Decisions /> : tab === "Protection" ? <Protection /> : (
                     <Ready data={races} empty="No races are loaded.">
                         <div className="stack" style={{ gap: "var(--s5)" }}>
                             {/* The key resets a page's inputs when the race changes, so one race's what-if can't leak into another. */}

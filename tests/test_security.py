@@ -36,12 +36,16 @@ def code(text):
 def test_app_source_never_contacts_anything_itself():
     assert SENDS.search(code(ROGUE))
     assert len(source) > 15
-    assert [p.name for p in source if SENDS.search(re.sub(r"\brefetch\s*\(", "", code(p.read_text())))] == []
+    assert [p.name for p in source if SENDS.search(re.sub(r"\brefetch\s*\(", "", code(p.read_text())))] == ["protection.ts"]
+    # The one exception is the leak test a person can run. It may aim only at an address that can't exist, and carries nothing.
+    test = code((APP / "src/lib/protection.ts").read_text())
+    assert set(re.findall(r"https?://[^\"'`/]+", test)) == {"https://leak-test.invalid"}
+    assert len(SENDS.findall(test)) == 2 and test.count("${NOWHERE}?") == 3 and not re.search(r"\bbody\b|method:|import ", test)
 
 
 def test_browser_may_only_contact_the_apps_own_backend():
     config = (APP / "vite.config.ts").read_text()
-    for rule in ("default-src 'none'", "script-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"):
+    for rule in ("default-src 'none'", "script-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"):
         assert rule in config
     assert "connect-src 'self' ${new URL(api).origin}" in config
     assert "unsafe-inline" not in config and "unsafe-eval" not in config
