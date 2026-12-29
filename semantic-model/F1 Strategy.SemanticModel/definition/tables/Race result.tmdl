@@ -1,0 +1,101 @@
+/// Each driver's result against the usual finish from the same position. Fact, one row per driver in a race.
+table 'Race result'
+	lineageTag: ff6ca36b-5548-50ec-9421-1f162574b7e0
+
+	/// Race identifier; joins to mart_race
+	column 'Race key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b7b296ae-33bf-5e28-abd0-417fa7039722
+		summarizeBy: none
+		sourceColumn: race_key
+
+		annotation SummarizationSetBy = User
+
+	/// Driver in a race; joins to mart_entry
+	column 'Entry key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aba80f42-df57-5ab5-892c-0df2991052a1
+		summarizeBy: none
+		sourceColumn: entry_key
+
+		annotation SummarizationSetBy = User
+
+	/// Position at the start of lap 2
+	column 'Position after lap 1'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: e4c04704-8e12-574d-b23b-cac9e458bc75
+		summarizeBy: none
+		sourceColumn: position_after_lap_1
+
+		annotation SummarizationSetBy = User
+
+	/// Finishing position; empty unless classified as finished
+	column Finish
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: 2af3999b-691f-5814-a377-013d897e1ce9
+		summarizeBy: none
+		sourceColumn: finish_position
+
+		annotation SummarizationSetBy = User
+
+	/// Average finish of all drivers who held the same position after lap 1, all seasons
+	column 'Usual finish'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: f3340db0-54bf-5c46-8a9a-666f2211293d
+		summarizeBy: none
+		sourceColumn: usual_finish
+
+		annotation SummarizationSetBy = User
+
+	/// Usual finish less the finish. Above zero is better than usual
+	column 'Places gained'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 35646438-fb78-5248-b323-dfbd38e8b1c0
+		summarizeBy: none
+		sourceColumn: places_gained
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if the driver started, otherwise 0
+	column Started
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c5fe07a3-5e3d-572a-85d4-2c2d3b40ba31
+		summarizeBy: none
+		sourceColumn: started
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if classified as finished, otherwise 0
+	column Finished
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 367e78a2-f5ae-59d1-83e1-398cb203e7e1
+		summarizeBy: none
+		sourceColumn: finished
+
+		annotation SummarizationSetBy = User
+
+	partition 'Race result' = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(LakehouseServer, LakehouseName),
+					Table = Source{[Schema="dbo", Item="mart_race_result"]}[Data],
+					Kept = Table.SelectColumns(Table, {"race_key", "entry_key", "position_after_lap_1", "finish_position", "usual_finish", "places_gained", "started", "finished"})
+				in
+					Kept

@@ -57,6 +57,25 @@ def main():
     out["calibration"] = rows(pd.DataFrame({"Season": s.Season, "Band key": s.band_key, "Chance band": s.band_key.map(m["mart_chance_band"].set_index("band_key").chance_band), "Calls made": s.n,
                                             "Average stop chance": s.p, "Actual stop rate": s.y}))
     out["break_even"] = rows(even.merge(r[["race_key", "race", "circuit", "season", "race_date"]], on="race_key"), 6)
+    # Simulated drivers finish in the order they start, so no team could gain or lose. Shuffle the finishes, or the screen would only ever be seen empty.
+    rng = np.random.default_rng(7)
+    e = m["mart_entry"].assign(car=lambda d: d.car_number.rank(method="dense").astype(int))
+    e["team"] = "Team " + ((e.car + 1) // 2).astype(str)
+    d = m["mart_race_result"].merge(e[["entry_key", "team", "code", "car", "result"]], on="entry_key").merge(r[["race_key", "season", "circuit", "race_date"]], on="race_key").merge(
+        lap.groupby("entry_key").agg(stops=("stop", "sum"), cheap=("is_safety_car", lambda x: int((x & lap.loc[x.index, "stop"].eq(1)).sum()))), left_on="entry_key", right_index=True)
+    d["finish_position"] = (d.position_after_lap_1 + rng.normal(0, 2.5, len(d)) - 2.6 * (d.team == "Team 3") + 2.8 * (d.team == "Team 6")).groupby(d.race_key).rank(method="first")
+    gone = rng.random(len(d)) < .08
+    d.loc[gone, ["finish_position", "result"]] = [np.nan, "Did not finish"]
+    d["usual"] = d.groupby("position_after_lap_1").finish_position.transform("mean").where(~gone)
+    d["gain"] = d.usual - d.finish_position
+    for season, s in d.groupby("season"):
+        g = s.groupby("team"); mean, n, half = g.gain.mean(), g.gain.count(), 2 * g.gain.std() / np.sqrt(g.gain.count())
+        few = n < 5  # the real model needs ten; simulated seasons have only six starts a team
+        out[f"teams:{season}"] = rows(pd.DataFrame({"Team": mean.index, "Starts": g.size(), "Finish rate": g.finish_position.count() / g.size(), "Average finish": g.finish_position.mean(), "Places gained": mean,
+            "Places gained low": (mean - half).where(~few), "Places gained high": (mean + half).where(~few), "Call": np.select([few, mean - half > 0, mean + half < 0], ["Too few results", "Gains places", "Loses places"], "No clear difference"),
+            "Stops per finish": g.stops.mean(), "Safety car share": g.cheap.sum() / g.stops.sum()}))
+        out[f"team_races:{season}"] = rows(pd.DataFrame({"Race key": s.race_key, "Race date": s.race_date, "Circuit": s.circuit, "Team": s.team, "Code": s.code, "Result": s.result, "Starts": 1, "After lap 1": s.position_after_lap_1,
+                                                         "Finish": s.finish_position, "Usual finish": s.usual, "Places gained": s.gain}).sort_values(["Race date", "Code"]))
     w = m["mart_wear"].merge(m["mart_tyre"], on="tyre_key")
     for k in r.race_key:
         d = w[w.race_key == k]

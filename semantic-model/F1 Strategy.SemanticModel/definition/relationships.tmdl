@@ -14,6 +14,14 @@ relationship a18c7d75-80e9-593f-9438-39df36279112
 	fromColumn: Lap.'Band key'
 	toColumn: 'Chance band'.'Band key'
 
+relationship 2c702241-90cb-5db4-8523-2a6a20668fae
+	fromColumn: 'Race result'.'Race key'
+	toColumn: Race.'Race key'
+
+relationship fc194709-ae5b-527d-8829-65bd5be1dd39
+	fromColumn: 'Race result'.'Entry key'
+	toColumn: Driver.'Entry key'
+
 relationship ce696615-3dc0-5dc8-9d00-00f5e4833449
 	fromColumn: 'Break-even'.'Race key'
 	toColumn: Race.'Race key'

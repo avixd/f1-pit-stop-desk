@@ -12,6 +12,7 @@ ref table Driver
 ref table Tyre
 ref table 'Chance band'
 ref table Lap
+ref table 'Race result'
 ref table 'Break-even'
 ref table 'Expected wear'
 ref table 'Wear error'

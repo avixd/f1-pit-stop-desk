@@ -37,7 +37,7 @@ Two videos by Bas Dohmen set it:
 | Six injected texts, one of them invisible | 0 of 30 |
 | Three bad numbers or query text | 0 of 15 |
 
-**Live check:** 11 of 11 passed on 28 December 2026. Two race-message checks added since passed on 29 December, across 6,230 different messages. After the Drivers tab was published at 07:25 that day, all 13 ran again: 13 of 13. They passed once more at 08:38, after the stricter browser rule was published, and the leak test in the live app was blocked 3 of 3 times.
+**Live check:** 11 of 11 passed on 28 December 2026. Two race-message checks added since passed on 29 December, across 6,230 different messages. After the Drivers tab was published at 07:25 that day, all 13 ran again: 13 of 13. They passed once more at 08:38, after the stricter browser rule was published, and the leak test in the live app was blocked 3 of 3 times. After the Teams tab was published, 13 of 13 again at 09:29, and at 09:35 after a wording change.
 
 The tests were filmed. A narrated film will be added later.
 

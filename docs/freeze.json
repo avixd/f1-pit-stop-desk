@@ -1,5 +1,5 @@
 {
-  "frozen_at": "2026-12-29T12:52:24+00:00",
+  "frozen_at": "2026-12-29T14:30:13+00:00",
   "tables": {
     "dim_driver": {
       "rows": 1903,
@@ -74,7 +74,7 @@
     "mart_data_check": {
       "rows": 70,
       "columns": 8,
-      "fingerprint": "ff0131d1b94f623a"
+      "fingerprint": "897127276d5e9bd2"
     },
     "mart_entry": {
       "rows": 1903,
@@ -96,10 +96,15 @@
       "columns": 10,
       "fingerprint": "1d77d7332374e4c6"
     },
+    "mart_race_result": {
+      "rows": 1903,
+      "columns": 8,
+      "fingerprint": "975cb9f5ca3caa15"
+    },
     "mart_refresh": {
       "rows": 1,
       "columns": 5,
-      "fingerprint": "ddd4409f50b83515"
+      "fingerprint": "4f73a1a889b89c6f"
     },
     "mart_tyre": {
       "rows": 6,
@@ -117,9 +122,9 @@
       "fingerprint": "66089a1d408a62ad"
     },
     "ops_ingestion_log": {
-      "rows": 5516,
+      "rows": 6167,
       "columns": 7,
-      "fingerprint": "f89a01cc94b31e16"
+      "fingerprint": "9b592b234ec36696"
     },
     "ops_model_metrics": {
       "rows": 9,
@@ -132,9 +137,9 @@
       "fingerprint": "1f51de25ef6e30d2"
     },
     "ops_quality_results": {
-      "rows": 773,
+      "rows": 879,
       "columns": 8,
-      "fingerprint": "e2466fa2d340f54c"
+      "fingerprint": "4bcce2dd8c6052c3"
     },
     "ops_sensitivity": {
       "rows": 7,
@@ -142,9 +147,9 @@
       "fingerprint": "953f212efea3adac"
     },
     "ops_step_log": {
-      "rows": 53,
+      "rows": 60,
       "columns": 8,
-      "fingerprint": "71fc247e1422dbd8"
+      "fingerprint": "7db9297958275243"
     }
   }
 }

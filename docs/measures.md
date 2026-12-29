@@ -13,22 +13,79 @@ Arrows run from a measure to the ones built on it. Base measures read columns, d
 | Tyre changes | Base | Tyre changes made | columns |
 | Average lap time | Base | Average lap time in seconds, all laps | columns |
 
+## Race day
+
+```mermaid
+flowchart LR
+  m5["Finishes"]
+  m14("Finish rate")
+  m4["Starts"]
+  m12["Stops by finishers"]
+  m15("Stops per finish")
+  m2["Tyre changes"]
+  m16("Share of stops under a safety car")
+  m13["Stops under a safety car"]
+  m10["Results compared"]
+  m17("Margin of places gained")
+  m11["Spread of places gained"]
+  m18("Places gained low")
+  m9["Places gained a race"]
+  m19("Places gained high")
+  m20{{"Race day: call"}}
+  m5 --> m14
+  m4 --> m14
+  m12 --> m15
+  m5 --> m15
+  m2 --> m16
+  m13 --> m16
+  m10 --> m17
+  m11 --> m17
+  m17 --> m18
+  m9 --> m18
+  m17 --> m19
+  m9 --> m19
+  m4 --> m20
+  m17 --> m20
+  m18 --> m20
+  m19 --> m20
+```
+
+| Measure | Layer | Meaning | Built on |
+| --- | --- | --- | --- |
+| Starts | Base | Race starts, counting each driver separately | columns |
+| Finishes | Base | Starts that ended in a classified finish | columns |
+| Average finish | Base | Average finishing position. Retirements are left out | columns |
+| Average position after lap 1 | Base | Average position at the start of lap 2 | columns |
+| Average usual finish | Base | Average finish of all drivers who held the same positions after lap 1 | columns |
+| Places gained a race | Base | Places gained against the usual finish from the same position. Above zero is better | columns |
+| Results compared | Base | Finishes that have a usual finish to compare with | columns |
+| Spread of places gained | Base | Standard deviation of places gained. A building block for the margin | columns |
+| Stops by finishers | Base | Tyre changes by drivers who were classified as finished | columns |
+| Stops under a safety car | Base | Tyre changes made on a lap run under a safety car, virtual safety car or red flag | columns |
+| Finish rate | Derived | Share of starts that ended in a classified finish | Finishes, Starts |
+| Stops per finish | Derived | Average tyre changes by drivers who finished | Stops by finishers, Finishes |
+| Share of stops under a safety car | Derived | Share of tyre changes made when a stop costs less, under a safety car or red flag | Tyre changes, Stops under a safety car |
+| Margin of places gained | Derived | How far the average could be off by chance, about 95% of the time | Results compared, Spread of places gained |
+| Places gained low | Derived | Low end of the likely range of places gained | Margin of places gained, Places gained a race |
+| Places gained high | Derived | High end of the likely range of places gained | Margin of places gained, Places gained a race |
+| Race day: call | Decision | Gains places, Loses places, No clear difference, or Too few results | Starts, Margin of places gained, Places gained low, Places gained high |
+
 ## Stop chance
 
 ```mermaid
 flowchart LR
-  m6["Stops that followed"]
-  m7("Actual stop rate")
-  m4["Calls made"]
-  m8("Chance minus actual")
-  m5["Average stop chance"]
-  m9{{"Track record of this band"}}
-  m6 --> m7
-  m4 --> m7
-  m4 --> m8
-  m5 --> m8
-  m7 --> m8
-  m7 --> m9
+  m23["Stops that followed"]
+  m24("Actual stop rate")
+  m21["Calls made"]
+  m25("Chance minus actual")
+  m22["Average stop chance"]
+  m26{{"Track record of this band"}}
+  m23 --> m24
+  m21 --> m24
+  m21 --> m25
+  m22 --> m25
+  m24 --> m25
+  m24 --> m26
 ```
 
 | Measure | Layer | Meaning | Built on |
@@ -44,49 +101,49 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  m17["What-if pit loss (s)"]
-  m16("Pit loss used (s)")
-  m10["Pit loss (s)"]
-  m18["What-if wear"]
-  m19("Wear used")
-  m13["Measured wear"]
-  m20("Break-even wear")
-  m15["Tyre-age laps saved"]
-  m21("Break-even wear low")
-  m11["Pit loss low (s)"]
-  m22("Break-even wear high")
-  m12["Pit loss high (s)"]
-  m23("Net gain of one more stop (s)")
-  m24{{"One more stop: call"}}
-  m26["Races where the rule agreed"]
-  m28("Rule agreement")
-  m25["Dry races compared"]
-  m27["Dry races with two or more stops"]
-  m29("Agreement by always guessing")
-  m17 --> m16
-  m10 --> m16
-  m18 --> m19
-  m13 --> m19
-  m16 --> m20
-  m15 --> m20
-  m16 --> m21
-  m10 --> m21
-  m11 --> m21
-  m15 --> m21
-  m16 --> m22
-  m12 --> m22
-  m10 --> m22
-  m15 --> m22
-  m19 --> m23
-  m15 --> m23
-  m16 --> m23
-  m19 --> m24
-  m21 --> m24
-  m22 --> m24
-  m26 --> m28
-  m25 --> m28
-  m27 --> m29
-  m25 --> m29
+  m34["What-if pit loss (s)"]
+  m33("Pit loss used (s)")
+  m27["Pit loss (s)"]
+  m35["What-if wear"]
+  m36("Wear used")
+  m30["Measured wear"]
+  m37("Break-even wear")
+  m32["Tyre-age laps saved"]
+  m38("Break-even wear low")
+  m28["Pit loss low (s)"]
+  m39("Break-even wear high")
+  m29["Pit loss high (s)"]
+  m40("Net gain of one more stop (s)")
+  m41{{"One more stop: call"}}
+  m43["Races where the rule agreed"]
+  m45("Rule agreement")
+  m42["Dry races compared"]
+  m44["Dry races with two or more stops"]
+  m46("Agreement by always guessing")
+  m34 --> m33
+  m27 --> m33
+  m35 --> m36
+  m30 --> m36
+  m33 --> m37
+  m32 --> m37
+  m33 --> m38
+  m27 --> m38
+  m28 --> m38
+  m32 --> m38
+  m33 --> m39
+  m29 --> m39
+  m27 --> m39
+  m32 --> m39
+  m36 --> m40
+  m32 --> m40
+  m33 --> m40
+  m36 --> m41
+  m38 --> m41
+  m39 --> m41
+  m43 --> m45
+  m42 --> m45
+  m44 --> m46
+  m42 --> m46
 ```
 
 | Measure | Layer | Meaning | Built on |
@@ -124,23 +181,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  m34["Total wear error (s)"]
-  m35("Wear error (s)")
-  m33["Laps scored for wear"]
-  m37["Best simple rule error"]
-  m38("Improvement over simple rule")
-  m36["Model error"]
-  m39["Checks run"]
-  m44{{"Data status"}}
-  m41["Serious checks failed"]
-  m40["Checks failed"]
-  m34 --> m35
-  m33 --> m35
-  m37 --> m38
-  m36 --> m38
-  m39 --> m44
-  m41 --> m44
-  m40 --> m44
+  m51["Total wear error (s)"]
+  m52("Wear error (s)")
+  m50["Laps scored for wear"]
+  m54["Best simple rule error"]
+  m55("Improvement over simple rule")
+  m53["Model error"]
+  m56["Checks run"]
+  m61{{"Data status"}}
+  m58["Serious checks failed"]
+  m57["Checks failed"]
+  m51 --> m52
+  m50 --> m52
+  m54 --> m55
+  m53 --> m55
+  m56 --> m61
+  m58 --> m61
+  m57 --> m61
 ```
 
 | Measure | Layer | Meaning | Built on |

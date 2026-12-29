@@ -34,6 +34,10 @@ TABLES = {
     ("lap", "Lap", INT, {}), ("position", "Position", INT, {}), ("tyre_age", "Tyre age", INT, {}), ("lap_time_s", "Lap time (s)", NUM, dict(hide=1, no_mdx=1)),
     ("is_safety_car", "Safety car", BOOL, {}), ("stop", "Stop", INT, dict(hide=1, no_mdx=1)), ("stop_chance", "Stop chance", NUM, dict(hide=1, no_mdx=1)),
     ("stopped_soon", "Stopped soon", INT, dict(hide=1, no_mdx=1))]),
+"Race result": ("mart_race_result", "Fact", [
+    ("race_key", "Race key", INT, dict(hide=1)), ("entry_key", "Entry key", INT, dict(hide=1)), ("position_after_lap_1", "Position after lap 1", NUM, dict(hide=1, fmt="0")),
+    ("finish_position", "Finish", NUM, dict(hide=1, fmt="0")), ("usual_finish", "Usual finish", NUM, dict(hide=1, no_mdx=1)), ("places_gained", "Places gained", NUM, dict(hide=1, no_mdx=1)),
+    ("started", "Started", INT, dict(hide=1)), ("finished", "Finished", INT, dict(hide=1))]),
 "Break-even": ("mart_break_even", "Fact", [
     ("race_key", "Race key", INT, dict(hide=1)), ("from_stops", "From stops", INT, {}), ("to_stops", "To stops", INT, {}), ("pit_loss_low_s", "Pit loss low", NUM, dict(hide=1)),
     ("pit_loss_s", "Pit loss", NUM, dict(hide=1)), ("pit_loss_high_s", "Pit loss high", NUM, dict(hide=1)), ("age_laps_saved", "Tyre-age laps saved", INT, dict(hide=1)),
@@ -64,4 +68,5 @@ WHAT_IF = {
 
 # Many side, one side. All single direction.
 RELATIONSHIPS = [("Lap", "Race key", "Race"), ("Lap", "Entry key", "Driver"), ("Lap", "Tyre key", "Tyre"), ("Lap", "Band key", "Chance band"),
+                 ("Race result", "Race key", "Race"), ("Race result", "Entry key", "Driver"),
                  ("Break-even", "Race key", "Race"), ("Expected wear", "Race key", "Race"), ("Expected wear", "Tyre key", "Tyre"), ("Wear error", "Race key", "Race")]

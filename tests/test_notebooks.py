@@ -71,6 +71,10 @@ def check_marts(t):
     assert len(t["mart_break_even"]) == len(t["fact_break_even"]) and len(t["mart_model_check"]) == 6 and len(t["mart_refresh"]) == 1
     assert len(t["mart_wear_error"]) == len(t["mart_race"]) and t["mart_data_check"].failed.isin([0, 1]).all()
     assert set(t["mart_entry"].result) == {"Finished"}
+    r = t["mart_race_result"]
+    assert len(r) == len(t["mart_entry"]) and r.finished.sum() == len(r) and r.position_after_lap_1.notna().all()
+    # The yardstick is the average of the same results, so gains and losses must cancel out, overall and at every position.
+    assert abs(r.places_gained.mean()) < 1e-3 and r.groupby("position_after_lap_1").places_gained.mean().abs().max() < 1e-3
 
 
 def test_pipeline_end_to_end(lake):

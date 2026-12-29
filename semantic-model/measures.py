@@ -19,6 +19,7 @@ Fields: name, topic, layer, format, description, DAX.
 SECONDS, RATE, PERCENT, WHOLE = "0.0", "0.000", "0.0%", "#,0"
 BASE, DERIVED, DECISION = "1 Base", "2 Derived", "3 Decision"
 RACES, STOP, EXTRA, TYRES, TRUST = "Race facts", "Stop chance", "One more stop", "Tyres", "Trust"
+DAY = "Race day"
 
 MEASURES = [
 # ---------------------------------------------------------------- Race facts
@@ -35,6 +36,72 @@ SUM ( Lap[Stop] )
 """),
 ("Average lap time", RACES, BASE, "0.000", "Average lap time in seconds, all laps", """
 AVERAGE ( Lap[Lap time (s)] )
+"""),
+
+# ---------------------------------------------------------------- Race day
+("Starts", DAY, BASE, WHOLE, "Race starts, counting each driver separately", """
+SUM ( 'Race result'[Started] )
+"""),
+("Finishes", DAY, BASE, WHOLE, "Starts that ended in a classified finish", """
+SUM ( 'Race result'[Finished] )
+"""),
+("Average finish", DAY, BASE, SECONDS, "Average finishing position. Retirements are left out", """
+AVERAGE ( 'Race result'[Finish] )
+"""),
+("Average position after lap 1", DAY, BASE, SECONDS, "Average position at the start of lap 2", """
+AVERAGE ( 'Race result'[Position after lap 1] )
+"""),
+("Average usual finish", DAY, BASE, SECONDS, "Average finish of all drivers who held the same positions after lap 1", """
+AVERAGE ( 'Race result'[Usual finish] )
+"""),
+("Places gained a race", DAY, BASE, "+0.0;-0.0;0.0", "Places gained against the usual finish from the same position. Above zero is better", """
+// Averages the row values, not [Average usual finish] less [Average finish]: a finisher whose lap 1
+// position is unknown has no yardstick, and would sit in one average but not the other.
+AVERAGE ( 'Race result'[Places gained] )
+"""),
+("Results compared", DAY, BASE, WHOLE, "Finishes that have a usual finish to compare with", """
+COUNT ( 'Race result'[Places gained] )
+"""),
+("Spread of places gained", DAY, BASE, "0.00", "Standard deviation of places gained. A building block for the margin", """
+STDEV.S ( 'Race result'[Places gained] )
+"""),
+("Stops by finishers", DAY, BASE, WHOLE, "Tyre changes by drivers who were classified as finished", """
+CALCULATE ( SUM ( Lap[Stop] ), KEEPFILTERS ( Driver[Result] = "Finished" ) )
+"""),
+("Stops under a safety car", DAY, BASE, WHOLE, "Tyre changes made on a lap run under a safety car, virtual safety car or red flag", """
+CALCULATE ( SUM ( Lap[Stop] ), KEEPFILTERS ( Lap[Safety car] = TRUE () ) )
+"""),
+("Finish rate", DAY, DERIVED, PERCENT, "Share of starts that ended in a classified finish", """
+DIVIDE ( [Finishes], [Starts] )
+"""),
+("Stops per finish", DAY, DERIVED, SECONDS, "Average tyre changes by drivers who finished", """
+// Finishers only. A driver who retires on lap 5 made no stops, which says nothing about the plan.
+DIVIDE ( [Stops by finishers], [Finishes] )
+"""),
+("Share of stops under a safety car", DAY, DERIVED, PERCENT, "Share of tyre changes made when a stop costs less, under a safety car or red flag", """
+// Zero is a real answer here, so a team that made stops but none under a safety car shows 0%, not blank.
+IF ( [Tyre changes] > 0, DIVIDE ( [Stops under a safety car] + 0, [Tyre changes] ) )
+"""),
+("Margin of places gained", DAY, DERIVED, "0.0", "How far the average could be off by chance, about 95% of the time", """
+// Two standard errors. Below ten results the spread itself is too uncertain to use, so no margin is given.
+IF ( [Results compared] >= 10, 2 * DIVIDE ( [Spread of places gained], SQRT ( [Results compared] ) ) )
+"""),
+("Places gained low", DAY, DERIVED, "+0.0;-0.0;0.0", "Low end of the likely range of places gained", """
+IF ( NOT ISBLANK ( [Margin of places gained] ), [Places gained a race] - [Margin of places gained] )
+"""),
+("Places gained high", DAY, DERIVED, "+0.0;-0.0;0.0", "High end of the likely range of places gained", """
+IF ( NOT ISBLANK ( [Margin of places gained] ), [Places gained a race] + [Margin of places gained] )
+"""),
+("Race day: call", DAY, DECISION, None, "Gains places, Loses places, No clear difference, or Too few results", """
+// The same principle as the pit-stop call: speak only when the whole range is on one side of zero.
+SWITCH (
+    TRUE (),
+    ISBLANK ( [Starts] ), BLANK (),
+    ISBLANK ( [Margin of places gained] ), "Too few results",
+    [Places gained low] > 0, "Gains places",
+    [Places gained high] < 0, "Loses places",
+    "No clear difference"
+)
 """),
 
 # ---------------------------------------------------------------- Stop chance

@@ -1,0 +1,13 @@
+// Every driver's race in one season, so a team's record can be traced to the races behind it. About 500 rows.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Race[Race key], Race[Race date], Race[Circuit], Driver[Team], Driver[Code], Driver[Result],
+    TREATAS ( { {{SEASON}} }, Race[Season] ),
+    // Starts is never blank, so a driver who retired on lap 1 keeps a row instead of vanishing.
+    "Starts", [Starts],
+    "After lap 1", [Average position after lap 1],
+    "Finish", [Average finish],
+    "Usual finish", [Average usual finish],
+    "Places gained", [Places gained a race]
+)
+ORDER BY Race[Race date], Driver[Code]

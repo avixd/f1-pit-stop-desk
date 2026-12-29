@@ -136,6 +136,33 @@ same("rule check", got.to_numpy(float), [len(dry), agree, max(two, 1 - two)])
 got = app("decision_review").sort_values("Race key")
 same("typical stops beside saved decisions", got["Typical stops"], second.typical_stops)
 
+# Race day. Worked out again from the gold tables, starting from lap times instead of the published positions.
+second_lap = laps[laps.lap_number == 2].assign(after=lambda d: d.groupby("session_key").date_start.rank(method="first"))[["session_key", "driver_number", "after"]]
+res = read("fact_result").merge(read("dim_driver")[["session_key", "driver_number", "team_name", "name_acronym"]], on=["session_key", "driver_number"], how="right").merge(second_lap, how="left")
+res = res[res.session_key.isin(laps.session_key)]
+flag = lambda c: res[c].map(lambda v: v is True or v == 1)
+res["finish"] = pd.to_numeric(res.position).where(~(flag("dsq") | flag("dns") | flag("dnf")))
+res["started"] = ~(flag("dns") & ~flag("dsq"))
+res["gain"] = res.groupby("after").finish.transform("mean") - res.finish
+res["season"], res["team_name"] = res.session_key.map(year), res.team_name.fillna("Unknown")
+made = laps.drop(columns=["team_name", "season"], errors="ignore").merge(res[["session_key", "driver_number", "team_name", "season", "finish"]], on=["session_key", "driver_number"])
+made = made[made.is_pit_in_lap.astype(bool)]
+for season in sorted(res.season.unique()):
+    got, exp = app("teams", SEASON=season).set_index("Team").sort_index(), res[res.season == season].groupby("team_name")
+    m, n, half = exp.gain.mean(), exp.gain.count(), 2 * exp.gain.std() / np.sqrt(exp.gain.count())
+    s = made[made.season == season].groupby("team_name")
+    same(f"{season} teams: places gained", got["Places gained"], m, 1e-3)
+    same(f"{season} teams: range", got[["Places gained low", "Places gained high"]], np.column_stack([(m - half).where(n >= 10), (m + half).where(n >= 10)]), 1e-3)
+    same(f"{season} teams: call", got["Call"], np.select([n < 10, m - half > 0, m + half < 0], ["Too few results", "Gains places", "Loses places"], "No clear difference"))
+    same(f"{season} teams: finish rate", got["Finish rate"], exp.finish.count() / exp.started.sum())
+    same(f"{season} teams: average finish", got["Average finish"], exp.finish.mean())
+    same(f"{season} teams: stops per finish", got["Stops per finish"], s.finish.count().reindex(m.index) / exp.finish.count())
+    same(f"{season} teams: safety car share", got["Safety car share"], s.is_neutral.mean().reindex(m.index))
+got = app("team_races", SEASON=2026).sort_values(["Race key", "Code"])
+exp = res[res.season == 2026].sort_values(["session_key", "name_acronym"])
+same("team races: finish", got["Finish"], exp.finish)
+same("team races: after lap 1", got["After lap 1"], exp.after)
+
 # 5. Trust
 d = drift.merge(session, on=["year", "circuit_short_name"]).drop_duplicates(["year", "circuit_short_name"], keep=False)
 status = app("data_status")

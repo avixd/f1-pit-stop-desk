@@ -123,3 +123,10 @@ svg text { fill: var(--soft); font-size: 13px; }
 .layers dt strong { white-space: nowrap; color: var(--brand); }
 .layers dd { color: var(--soft); }
 @media (max-width: 860px) { .layers > div { grid-template-columns: minmax(0, 1fr); } }
+
+.range { position: relative; height: 22px; min-width: 150px; background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; }
+.range > i { position: absolute; }
+.range-zero { left: 50%; inset-block: 0; width: 1px; background: var(--soft); }
+.range-bar { top: 7px; height: 8px; border-radius: 3px; background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.range-bar[data-clear] { background: var(--brand); }
+.range-mid { top: 3px; height: 16px; width: 4px; margin-left: -2px; background: var(--ink); }

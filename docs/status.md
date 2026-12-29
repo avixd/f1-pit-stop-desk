@@ -1,6 +1,6 @@
 # Status
 
-The pipeline, Power BI model and app run on real data for 2023 to 2026. 76 of 76 model checks and 13 of 13 live security checks passed on 29 December 2026.
+The pipeline, Power BI model and app run on real data for 2023 to 2026. 106 of 106 model checks and 13 of 13 live security checks passed on 29 December 2026.
 
 - Data loads in batches after a race. Nothing is real-time. A [race replay](realtime.md) is designed and tested, but not run in Fabric.
 - Two machine learning models missed their targets, so simple rules are used. See the [model card](model-card.md).

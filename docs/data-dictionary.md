@@ -436,6 +436,24 @@ Business layer: a driver's entry in one race, because drivers change teams. One 
 | `finish_position` | Official finishing position |
 | `result` | Finished, Did not finish, Did not start, Disqualified or Unknown |
 
+## mart_race_result
+
+Business layer: each driver's result against the usual finish from the same position. One row per driver in a race.
+
+- **Key:** `entry_key`
+- **Classification:** Public source, non-commercial licence
+
+| Column | Meaning |
+| --- | --- |
+| `race_key` | Race identifier; joins to mart_race |
+| `entry_key` | Driver in a race; joins to mart_entry |
+| `finish_position` | Finishing position; empty unless classified as finished |
+| `position_after_lap_1` | Position at the start of lap 2 |
+| `usual_finish` | Average finish of all drivers who held the same position after lap 1, all seasons |
+| `places_gained` | Usual finish less the finish. Above zero is better than usual |
+| `started` | 1 if the driver started, otherwise 0 |
+| `finished` | 1 if classified as finished, otherwise 0 |
+
 ## mart_tyre
 
 Business layer: tyres, with pace and wear measured across all races. One row per tyre.

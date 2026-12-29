@@ -6,10 +6,11 @@ import { Drivers } from "@/pages/Drivers";
 import { ExtraStop } from "@/pages/ExtraStop";
 import { Protection } from "@/pages/Protection";
 import { StopChance } from "@/pages/StopChance";
+import { Teams } from "@/pages/Teams";
 import { Trust } from "@/pages/Trust";
 import { Tyres } from "@/pages/Tyres";
 
-const TABS = ["One more stop", "Stop chance", "Tyres", "Drivers", "Trust", "Decisions", "Protection"] as const;
+const TABS = ["One more stop", "Stop chance", "Tyres", "Drivers", "Teams", "Trust", "Decisions", "Protection"] as const;
 type Tab = (typeof TABS)[number];
 const STALE_DAYS = 21; // the same limit as the pipeline's own freshness check
 
@@ -54,6 +55,7 @@ export function App() {
                             {race && tab === "Stop chance" && <StopChance key={String(race["Race key"])} race={race} />}
                             {race && tab === "Tyres" && <Tyres race={race} />}
                             {race && tab === "Drivers" && <Drivers race={race} />}
+                            {race && tab === "Teams" && <Teams key={String(race.Season)} season={race.Season as number} onPick={(k) => { choose(k); setTab("Drivers"); }} />}
                         </div>
                     </Ready>
                 )}

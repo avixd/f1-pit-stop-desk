@@ -41,6 +41,8 @@ erDiagram
   Driver ||--o{ Lap : "Entry key"
   Tyre ||--o{ Lap : "Tyre key"
   ChanceBand ||--o{ Lap : "Band key"
+  Race ||--o{ RaceResult : "Race key"
+  Driver ||--o{ RaceResult : "Entry key"
   Race ||--o{ BreakEven : "Race key"
   Race ||--o{ ExpectedWear : "Race key"
   Tyre ||--o{ ExpectedWear : "Tyre key"
@@ -52,6 +54,7 @@ erDiagram
 | One-way filters only | Two-way filters weren't needed, and they make totals hard to predict |
 | `Driver` has one row per driver **per race** | Drivers change teams. A single row per driver would rewrite history |
 | Stop chance sits on `Lap`, not in its own table | It has the same grain. Two tables would need a many-to-many link |
+| `Race result` is a fact beside the `Driver` dimension | A finish must respond to a season filter. Filters don't flow from `Race` to `Driver`, so averaging a `Driver` column would ignore the season |
 | No date table | There is one date per race and no year-to-date logic. `Season` does that job |
 | `Model check`, `Data check` and `Refresh` stand alone | A race filter must not change whether the data is fit to use |
 | Implicit measures are off | A column dragged onto a report can't become an unofficial total |
@@ -66,6 +69,15 @@ erDiagram
 | Decision | Measures, plus the user's selection | A call someone can act on | `One more stop: call` |
 
 `tests/test_semantic_model.py` fails if a measure breaks these rules.
+
+### Race day: a fair yardstick, and when to speak
+
+"Which teams gain places?" has two traps, and the model handles both.
+
+- **A driver in front can only lose.** So a finish is compared with the average finish of everyone who held the same position after lap 1. That yardstick is the same for every user, so it is worked out in the business layer (`serve.race_result`).
+- **An average of a few races is noisy.** `Margin of places gained` is two standard errors. `Race day: call` names a team only when the whole range is on one side of zero, the same rule as the pit-stop call.
+
+Known limits: the yardstick includes the team's own results, two cars in one race aren't fully independent, and about one team in twenty would stand out by luck. Above all, it mostly shows race speed: in 2023 the season's fastest team also gained the most. Use it to find races worth studying, not to rank strategists.
 
 **Worked example.** A user enters a pit loss of 12.3 seconds:
 
@@ -89,7 +101,7 @@ erDiagram
 
 It was run again after the safety car wording fix and a full data refresh at 23:19 the same day: 66 of 66 again, and no headline figure changed.
 
-On 29 December nine checks were added for the Drivers tab: **75 of 75 passed, 13,205 values compared.** One more was added for the decision review: **76 of 76, 13,298 values.**
+On 29 December nine checks were added for the Drivers tab: **75 of 75 passed, 13,205 values compared.** One more was added for the decision review: **76 of 76, 13,298 values.** The Teams tab added 30: seven for each of four seasons, and two over all seasons. **106 of 106, 14,638 values.** Its first run stopped on a fault in the check script itself, where two tables both held the team name. No figure in the model was wrong.
 
 The first run found two faults. Both are fixed, and each now has a test that runs without Power BI:
 
@@ -115,7 +127,7 @@ The script asks each question in two ways that should give the same answer. Ever
 
 **What this shows.** Travel time dominates. On 104,280 laps the typical gain from a better query is 20 milliseconds at most, and nobody would notice it. The clearest benefit is fewer slow outliers on the race desk. Summing a 0/1 column was not faster. These habits matter more on larger models, and this test does not prove how much.
 
-The first 11 app queries have a median of 90 to 133 milliseconds. The slowest single run took 381. The driver cards query was added later and hasn't been timed.
+The first 11 app queries have a median of 90 to 133 milliseconds. The slowest single run took 381. The four added since were timed on 29 December, ten runs each: driver cards 155 (slowest run 776), decision review 122, teams 127, team races 125. The last three repeat the same few questions, so some of those runs may have come from the service's cache.
 
 The service allows 120 queries a minute per user. An earlier run went over that and was slowed down, so the script now leaves a gap between timed queries.
 

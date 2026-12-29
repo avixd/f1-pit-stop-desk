@@ -18,6 +18,7 @@
 | Test a cheaper stop | At an assumed 12.3 s: pays off, +7.1 s |
 | Compare a season | Wear against break-even for every 2026 race |
 | Watch rivals | Chance of a stop within three laps, by lap |
+| Find races worth studying (29 December) | 5 of 11 teams stood out in 2026. Red Bull gained most, 1.9 places a race. It mostly shows race speed, so it points to races rather than ranking tactics |
 | Record a decision | Saved, read back unchanged, deleted |
 
 ## Benefits

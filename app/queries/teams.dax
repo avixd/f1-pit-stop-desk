@@ -1,0 +1,16 @@
+// Race-day record of every team in one season. The benchmark is what drivers in the same position after lap 1 usually manage.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Driver[Team],
+    TREATAS ( { {{SEASON}} }, Race[Season] ),
+    "Starts", [Starts],
+    "Finish rate", [Finish rate],
+    "Average finish", [Average finish],
+    "Places gained", [Places gained a race],
+    "Places gained low", [Places gained low],
+    "Places gained high", [Places gained high],
+    "Call", [Race day: call],
+    "Stops per finish", [Stops per finish],
+    "Safety car share", [Share of stops under a safety car]
+)
+ORDER BY Driver[Team]

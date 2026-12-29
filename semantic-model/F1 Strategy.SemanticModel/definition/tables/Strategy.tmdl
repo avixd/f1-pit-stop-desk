@@ -32,6 +32,137 @@ table Strategy
 		displayFolder: Race facts\1 Base
 		lineageTag: 5f023538-d8c1-5c83-b8e7-c203dc4aa13a
 
+	/// Race starts, counting each driver separately.
+	measure Starts =
+			SUM ( 'Race result'[Started] )
+		formatString: #,0
+		displayFolder: Race day\1 Base
+		lineageTag: a76a1090-3ca5-55ed-bbbb-1b3f5ebe4351
+
+	/// Starts that ended in a classified finish.
+	measure Finishes =
+			SUM ( 'Race result'[Finished] )
+		formatString: #,0
+		displayFolder: Race day\1 Base
+		lineageTag: 4ee88e2b-0def-5916-a7d9-34e9b3961acd
+
+	/// Average finishing position. Retirements are left out.
+	measure 'Average finish' =
+			AVERAGE ( 'Race result'[Finish] )
+		formatString: 0.0
+		displayFolder: Race day\1 Base
+		lineageTag: 05020cd5-240d-5776-92c3-82dcaafdc165
+
+	/// Average position at the start of lap 2.
+	measure 'Average position after lap 1' =
+			AVERAGE ( 'Race result'[Position after lap 1] )
+		formatString: 0.0
+		displayFolder: Race day\1 Base
+		lineageTag: 312f405d-c49a-5610-8a2e-7eb1fb2abd36
+
+	/// Average finish of all drivers who held the same positions after lap 1.
+	measure 'Average usual finish' =
+			AVERAGE ( 'Race result'[Usual finish] )
+		formatString: 0.0
+		displayFolder: Race day\1 Base
+		lineageTag: 51c396a8-1232-5bc1-a9c7-cb49e17b7a1d
+
+	/// Places gained against the usual finish from the same position. Above zero is better.
+	measure 'Places gained a race' =
+			// Averages the row values, not [Average usual finish] less [Average finish]: a finisher whose lap 1
+			// position is unknown has no yardstick, and would sit in one average but not the other.
+			AVERAGE ( 'Race result'[Places gained] )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Race day\1 Base
+		lineageTag: 00dc9073-05c4-577e-a30a-68642432d3a4
+
+	/// Finishes that have a usual finish to compare with.
+	measure 'Results compared' =
+			COUNT ( 'Race result'[Places gained] )
+		formatString: #,0
+		displayFolder: Race day\1 Base
+		lineageTag: ff8a1050-24f4-53dd-b9d5-49ba730a90c9
+
+	/// Standard deviation of places gained. A building block for the margin.
+	measure 'Spread of places gained' =
+			STDEV.S ( 'Race result'[Places gained] )
+		formatString: 0.00
+		displayFolder: Race day\1 Base
+		lineageTag: 1a3fc356-1504-59c6-a7cc-31a5cc343ecf
+
+	/// Tyre changes by drivers who were classified as finished.
+	measure 'Stops by finishers' =
+			CALCULATE ( SUM ( Lap[Stop] ), KEEPFILTERS ( Driver[Result] = "Finished" ) )
+		formatString: #,0
+		displayFolder: Race day\1 Base
+		lineageTag: 3e7e773a-441f-5126-8e1c-2036326dc7d5
+
+	/// Tyre changes made on a lap run under a safety car, virtual safety car or red flag.
+	measure 'Stops under a safety car' =
+			CALCULATE ( SUM ( Lap[Stop] ), KEEPFILTERS ( Lap[Safety car] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Race day\1 Base
+		lineageTag: 92e507c6-47e5-5f3f-9c61-91dd3b3b4e8f
+
+	/// Share of starts that ended in a classified finish.
+	measure 'Finish rate' =
+			DIVIDE ( [Finishes], [Starts] )
+		formatString: 0.0%
+		displayFolder: Race day\2 Derived
+		lineageTag: d0f2bc91-47e4-5253-afc5-b120aa8cb512
+
+	/// Average tyre changes by drivers who finished.
+	measure 'Stops per finish' =
+			// Finishers only. A driver who retires on lap 5 made no stops, which says nothing about the plan.
+			DIVIDE ( [Stops by finishers], [Finishes] )
+		formatString: 0.0
+		displayFolder: Race day\2 Derived
+		lineageTag: 3a337968-266b-5bad-87eb-53673c9aed71
+
+	/// Share of tyre changes made when a stop costs less, under a safety car or red flag.
+	measure 'Share of stops under a safety car' =
+			// Zero is a real answer here, so a team that made stops but none under a safety car shows 0%, not blank.
+			IF ( [Tyre changes] > 0, DIVIDE ( [Stops under a safety car] + 0, [Tyre changes] ) )
+		formatString: 0.0%
+		displayFolder: Race day\2 Derived
+		lineageTag: b7f8fbd4-d5a3-5b53-af4e-33bc45625713
+
+	/// How far the average could be off by chance, about 95% of the time.
+	measure 'Margin of places gained' =
+			// Two standard errors. Below ten results the spread itself is too uncertain to use, so no margin is given.
+			IF ( [Results compared] >= 10, 2 * DIVIDE ( [Spread of places gained], SQRT ( [Results compared] ) ) )
+		formatString: 0.0
+		displayFolder: Race day\2 Derived
+		lineageTag: 69ecccb6-51e5-57d7-a45f-e5f713d52fdd
+
+	/// Low end of the likely range of places gained.
+	measure 'Places gained low' =
+			IF ( NOT ISBLANK ( [Margin of places gained] ), [Places gained a race] - [Margin of places gained] )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Race day\2 Derived
+		lineageTag: 032de707-0d5a-5b29-a50c-098d688e498e
+
+	/// High end of the likely range of places gained.
+	measure 'Places gained high' =
+			IF ( NOT ISBLANK ( [Margin of places gained] ), [Places gained a race] + [Margin of places gained] )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Race day\2 Derived
+		lineageTag: cd590dd2-439d-5b55-b3f0-e90fefa58b4e
+
+	/// Gains places, Loses places, No clear difference, or Too few results.
+	measure 'Race day: call' =
+			// The same principle as the pit-stop call: speak only when the whole range is on one side of zero.
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Starts] ), BLANK (),
+			    ISBLANK ( [Margin of places gained] ), "Too few results",
+			    [Places gained low] > 0, "Gains places",
+			    [Places gained high] < 0, "Loses places",
+			    "No clear difference"
+			)
+		displayFolder: Race day\3 Decision
+		lineageTag: 317402ed-dea1-50ba-bae5-83cd8ae35e91
+
 	/// Driver laps that have a stop chance. Training seasons have none.
 	measure 'Calls made' =
 			// COUNT skips blanks, so seasons used for training never dilute a rate below.

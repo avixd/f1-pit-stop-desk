@@ -44,6 +44,26 @@ def entry(g):
                          "car_number": d.driver_number, "finish_position": pd.to_numeric(d.position), "result": status})
 
 
+def race_result(g):
+    """One row per driver per race, with a fair yardstick for the finish.
+
+    Places gained from the start would flatter slow cars: a driver on pole can only lose. So each finish is compared
+    with the average finish of everyone who held the same position after lap 1, over all seasons. Lap 1 is excluded
+    because its collisions say little about a team's race. Only classified finishers are compared; a retirement is
+    counted by the finish rate instead of being guessed as a last place.
+    """
+    laps, e = lap(g), entry(g)
+    after = laps[laps.lap == 2].set_index("entry_key").position  # position at the start of lap 2
+    d = e[["entry_key", "result", "finish_position"]].assign(race_key=e.entry_key // 1000, position_after_lap_1=e.entry_key.map(after))
+    done = d.result.eq("Finished")
+    d["finish_position"] = d.finish_position.where(done)
+    usual = d[done].groupby("position_after_lap_1").finish_position.mean()
+    d["usual_finish"] = d.position_after_lap_1.map(usual).where(done).round(4)
+    d["places_gained"] = d.usual_finish - d.finish_position
+    d["started"], d["finished"] = d.result.ne("Did not start").astype("int64"), done.astype("int64")
+    return d.drop(columns="result").sort_values("entry_key", ignore_index=True)
+
+
 def tyre(g):
     d = pd.DataFrame({"tyre_key": list(TYRES.values()), "compound": list(TYRES)}).merge(g["fact_tyre_pace"], on="compound", how="left")
     return d.assign(tyre=d.compound.str.capitalize())[["tyre_key", "tyre", "fresh_pace_s", "fresh_pace_se", "wear_s_per_lap", "wear_se", "races"]].rename(columns={"races": "races_measured"})
@@ -136,5 +156,5 @@ def refresh(g, now):
 
 def build(g, longest, now):
     """Every table of the business layer. longest: longest plausible stint by tyre, from strategy.max_stint."""
-    return {"mart_race": race(g), "mart_entry": entry(g), "mart_tyre": tyre(g), "mart_chance_band": band(), "mart_lap": lap(g), "mart_break_even": break_even(g),
+    return {"mart_race": race(g), "mart_entry": entry(g), "mart_race_result": race_result(g), "mart_tyre": tyre(g), "mart_chance_band": band(), "mart_lap": lap(g), "mart_break_even": break_even(g),
             "mart_wear": wear(g, longest), "mart_wear_error": wear_error(g), "mart_model_check": model_check(g), "mart_data_check": data_check(g), "mart_refresh": refresh(g, now)}
